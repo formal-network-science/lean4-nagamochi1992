@@ -41,12 +41,12 @@ without edges (E4). All of these results are in the Challenge, [`Challenge.lean`
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Lemma 4.2 | [`lemma4_2`](Nagamochi1992/Section4/Contraction.lean#L254), [`exists_isContractionSequence`](Nagamochi1992/Section4/Contraction.lean#L144) | `λ(G)` is the least of the minimum degrees of the graphs obtained by contracting, again and again, an edge chosen with FOREST |
-| Theorem 4.1 | [`theorem4_1`](Nagamochi1992/RunningTimes.lean#L55) | TESTEC finds `λ(G)` and a minimum cut in time `O(\|E\|\|V\|)` |
-| Corollary 4.1 | [`corollary4_1_1`](Nagamochi1992/RunningTimes.lean#L65), [`corollary4_1_2`](Nagamochi1992/RunningTimes.lean#L75) | whether `λ(G) ≥ k`, with a minimum cut if `λ(G) ≤ k`, in time `O(\|E\| + k\|V\|²)`; `λ(G)` and a minimum cut in time `O(\|E\| + λ(G)\|V\|²)` |
+| Theorem 4.1 | [`theorem4_1`](Nagamochi1992/RunningTimes.lean#L78) | TESTEC finds `λ(G)` and a minimum cut in time `O(\|E\|\|V\|)` |
+| Corollary 4.1 | [`corollary4_1_1`](Nagamochi1992/RunningTimes.lean#L89), [`corollary4_1_2`](Nagamochi1992/RunningTimes.lean#L100) | whether `λ(G) ≥ k`, with a minimum cut if `λ(G) ≤ k`, in time `O(\|E\| + k\|V\|²)`; `λ(G)` and a minimum cut in time `O(\|E\| + λ(G)\|V\|²)` |
 | Lemma 5.1 | [`lemma5_1_1`](Nagamochi1992/Section5/Capforest.lean#L148), [`lemma5_1_2`](Nagamochi1992/Section5/Capforest.lean#L355) | for the numbers `q(e)` that CAPFOREST computes: some `q(e)` is at least `δ(N)`, if there is an edge, and the maximum flow between the ends of `e` is at least `q(e)` |
 | Lemma 5.3 | [`lemma5_3`](Nagamochi1992/Section5/Mincut.lean#L218), [`exists_isNetworkContractionSequence`](Nagamochi1992/Section5/Mincut.lean#L204) | Lemma 4.2 for networks |
-| Theorem 5.1 | [`theorem5_1`](Nagamochi1992/RunningTimes.lean#L102) | MINCUT finds a minimum capacity cut and its value in time `O(\|E\| + p\|V\| + \|V\|² log \|V\|)` |
-| Corollary 5.1 | [`corollary5_1`](Nagamochi1992/RunningTimes.lean#L152) | `λ(G)` in time `O(\|E\| + min {λ(G)\|V\|², p\|V\| + \|V\|² log \|V\|})` |
+| Theorem 5.1 | [`theorem5_1`](Nagamochi1992/RunningTimes.lean#L128) | MINCUT finds a minimum capacity cut and its value in time `O(\|E\| + p\|V\| + \|V\|² log \|V\|)` |
+| Corollary 5.1 | [`corollary5_1`](Nagamochi1992/RunningTimes.lean#L180) | `λ(G)` in time `O(\|E\| + min {λ(G)\|V\|², p\|V\| + \|V\|² log \|V\|})` |
 
 Every claim of the paper with its Lean name and its dependencies is in [`REPORT.md`](docs/Nagamochi1992/REPORT.md),
 Section 8.
@@ -86,6 +86,7 @@ where the paper has a gap, or gives no argument, one is added (Section 7).
 | --- | --- |
 | Mathlib | multigraphs with named edges and their edge cuts, finite sums, the real numbers |
 | [CSLib Frontier](https://github.com/cslib-community/cslib-frontier) (`cslib-frontier`) | the max-flow min-cut theorem for real capacities |
+| [Algorithm Analysis](https://github.com/vltanh/lean4-algorithm-analysis) (`AlgorithmAnalysis`) | the real RAM: programs, their semantics, a logic for their running times and hollow heaps; the text of the programs of this paper |
 | [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) (`NetworkScience`), [lean4-netsci-graph-theory](https://github.com/formal-network-science/lean4-netsci-graph-theory) (`NetSciGraphTheory`) | the libraries of the collection and of the hub, which every paper of the hub requires |
 
 ## Palomar
@@ -113,8 +114,8 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain), [`lake-manif
 | Path | Contents |
 | --- | --- |
 | [`Nagamochi1992/`](Nagamochi1992) | the paper's library: `Defs` (the definitions of the Challenge), `Cuts`, `Section2` to `Section5`, `Appendix`, `Figures`, `RunningTimes` |
-| [`Nagamochi1992/Machine/`](Nagamochi1992/Machine) | the programs, their semantics and a logic for their running times |
-| [`Nagamochi1992/Programs/`](Nagamochi1992/Programs) | the programs of the paper's algorithms, with their specifications |
+| [`Nagamochi1992/Machine.lean`](Nagamochi1992/Machine.lean) | the machine of the statements, and the translation of the programs of Algorithm Analysis to it |
+| [`Nagamochi1992/Programs/`](Nagamochi1992/Programs) | the specifications of the programs of the paper's algorithms |
 | [`Nagamochi1992/Basic/`](Nagamochi1992/Basic) | general mathematics, in Mathlib's namespaces |
 | [`Nagamochi1992/External/`](Nagamochi1992/External) | the cited results, one directory for each source |
 | [`palomar/Nagamochi1992/`](palomar/Nagamochi1992) | the Palomar submission |

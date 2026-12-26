@@ -1,7 +1,8 @@
 module
 
 public import Nagamochi1992.Section3.ScanLemmas
-public import Nagamochi1992.Programs.Code
+public import AlgorithmAnalysis.Graphs.Cuts.NagamochiIbaraki
+public import Nagamochi1992.Machine
 
 /-! # What the memory of the programs represents -/
 
@@ -10,12 +11,11 @@ public import Nagamochi1992.Programs.Code
 namespace Nagamochi1992.Programs
 
 open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
-/-- The pointer `p` leads through the array `next` to the entries of the list `l`, in order. A
-pointer to the entry `i` is `i + 1`, and `0` is the end of a list. -/
-def Chain (next : ℕ → ℕ) : ℕ → List ℕ → Prop
-  | p, [] => p = 0
-  | p, i :: l => p = i + 1 ∧ Chain next (next i) l
+/-! The programs run on the machine of `AlgorithmAnalysis.RAM`, not on that of the statements
+([`Machine.lean`](../Machine.lean)). -/
+export AlgorithmAnalysis.RAM (Memory NatExpr RealExpr Test Program Runs)
 
 /-- The current graph of the memory is `H`: its nodes are the first `N` entries of `node`, its edges
 the first `M` entries of `eid`, without repetition, and `a` and `b` give the ends of the edges. -/

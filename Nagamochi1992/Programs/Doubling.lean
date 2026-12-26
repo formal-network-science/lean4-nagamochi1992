@@ -11,7 +11,8 @@ The program of (1) applies TESTEC to one graph `G_K`, and that of (2) to the gra
 
 namespace Nagamochi1992.Programs
 
-open Graph Program
+open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {s s' : Memory} {G : Graph ℕ ℕ} {l : List ℕ} {q : ℕ → ℕ}
 
@@ -21,7 +22,7 @@ variable {s s' : Memory} {G : Graph ℕ ℕ} {l : List ℕ} {q : ℕ → ℕ}
 theorem compareBound_spec (s : Memory) : Within compareBound s 2 fun s' =>
     (s'.nat "answer" = 1 ↔ s.nat "K₀" ≤ s.nat "k") := by
   refine Within.of_wp (wp_cond.2 ⟨by omega, fun hb => ?_, fun hb => ?_⟩) <;>
-    simp only [Test.Holds, NatExpr.eval, not_lt] at hb <;> simp [hb]
+    simp only [RAM.Test.Holds, RAM.NatExpr.eval, not_lt] at hb <;> simp [hb]
 
 /-- `checkConnectivity` decides whether `λ(G) ≥ k`, and gives a minimum cut when `λ(G) ≤ k`, in time
 `O(|E| + k|V|²)`.
@@ -108,7 +109,7 @@ theorem doubling_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ) (l : L
       (fun s hI => hI.2.1) ?_).seq ?_
     · rwa [hK₂]
     · rintro s ⟨hs, ⟨hK1, -⟩, hc⟩ hb
-      simp only [Test.Holds, NatExpr.eval, Nat.lt_succ_iff, hc.k_eq] at hb
+      simp only [RAM.Test.Holds, RAM.NatExpr.eval, Nat.lt_succ_iff, hc.k_eq] at hb
       have hle := hb.trans (edgeConnectivity_prefixGraph_le hG _ _)
       refine ((doubleBound_spec s).seq (T' := C₁ * (2 * s.nat "K" * V(G).ncard ^ 2))
         fun s₁ hK₁ hf₁ => ?_).mono ?_ fun _ h => h

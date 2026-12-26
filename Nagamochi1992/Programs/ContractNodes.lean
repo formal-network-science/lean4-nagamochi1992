@@ -1,7 +1,7 @@
 module
 
 public import Nagamochi1992.Section4.Contraction
-public import Nagamochi1992.Machine.Loops
+public import AlgorithmAnalysis.RAM.Loops
 public import Nagamochi1992.Programs.Representation
 
 /-! # The contraction of the current graph
@@ -14,7 +14,8 @@ join `x` and `y`, to the front of their arrays. -/
 
 namespace Nagamochi1992.Programs
 
-open Graph Program
+open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {s s' : Memory} {H H' : Graph ℕ ℕ}
 
@@ -154,8 +155,8 @@ private theorem contractRep_spec (s : Memory) :
       contractNode (s.nat "x") (s.nat "y") (s.natArray "rep" i) := fun i hi hij =>
     hrep i (by omega)
   by_cases h : s.natArray "rep" j = s.nat "y"
-  · simp only [wp_cond, wp_setNatArray, NatExpr.eval, Test.Holds, hi, hx, hy, hrest j le_rfl, h,
-      true_implies, not_true_eq_false, false_implies, and_true]
+  · simp only [wp_cond, wp_setNatArray, RAM.NatExpr.eval, RAM.Test.Holds, hi, hx, hy,
+      hrest j le_rfl, h, true_implies, not_true_eq_false, false_implies, and_true]
     refine ⟨by omega, by omega, by simpa using hi, by simpa using hn, by simpa using hx,
       by simpa using hy, fun i hij => ?_, fun i hij => ?_⟩
     · simpa [Function.update_of_ne (show i ≠ j by omega)] using hrest i (by omega)
@@ -163,7 +164,7 @@ private theorem contractRep_spec (s : Memory) :
       · subst hij'
         simp [h]
       · simpa [Function.update_of_ne hij'] using hold i hij hij'
-  · simp only [wp_cond, wp_skip, NatExpr.eval, Test.Holds, hi, hy, hrest j le_rfl, h,
+  · simp only [wp_cond, wp_skip, RAM.NatExpr.eval, RAM.Test.Holds, hi, hy, hrest j le_rfl, h,
       not_false_eq_true, true_implies, false_implies, true_and]
     refine ⟨by omega, by omega, hn, by simpa using hx, by simpa using hy, fun i hij => ?_,
       fun i hij => ?_⟩
@@ -196,7 +197,7 @@ private theorem wp_renameEnd {Q : Memory → ℕ → Prop} {k : ℕ} (a : String
       Q (s.setNatArray a (s.nat "e")
         (contractNode (s.nat "x") (s.nat "y") (s.natArray a (s.nat "e")))) (k - 2) := by
   have hk : 1 ≤ k ∧ 1 ≤ k - 1 ↔ 2 ≤ k := by omega
-  simp only [wp_cond, wp_setNatArray, wp_skip, NatExpr.eval, Test.Holds]
+  simp only [wp_cond, wp_setNatArray, wp_skip, RAM.NatExpr.eval, RAM.Test.Holds]
   by_cases h : s.natArray a (s.nat "e") = s.nat "y"
   · simp [h, ← and_assoc, hk, Nat.sub_sub]
   · have : s.setNatArray a (s.nat "e") (s.natArray a (s.nat "e")) = s := by
@@ -327,7 +328,7 @@ theorem contractNodes_spec (hG : IsMultigraph H) (h : Current s H) {e : ℕ}
   refine (compactEdges_spec (H := H) hG (by simpa [heid₂, hM₂] using h.bijOn_eid)
     (by simpa [ha₂, hb₂] using h.isLink) (by simp)).wp (by simp; omega) fun s₃ k₃ h₃ f₃ hk₃ => ?_
   simp only [Memory.nat_setNat, Memory.natArray_setNat, String.reduceEq, ite_false, hx₂, hy₂,
-    ha₂, hb₂, hM₂, NatExpr.eval] at h₃ hk₃
+    ha₂, hb₂, hM₂, RAM.NatExpr.eval] at h₃ hk₃
   have hN₃ : s₃.nat "N" = s₂.nat "t" := (f₃.nat _ (by decide)).trans (by simp)
   have hnode₃ : s₃.natArray "node" = s₂.natArray "node" := f₃.natArray _ (by decide)
   have hrep₃ : s₃.natArray "rep" = s₂.natArray "rep" := f₃.natArray _ (by decide)

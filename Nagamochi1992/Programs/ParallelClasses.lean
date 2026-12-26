@@ -17,7 +17,8 @@ been found, and `kept` gives their entries in the list of `x`. -/
 
 namespace Nagamochi1992.Programs
 
-open Graph Program
+open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 /-! ### The program -/
 
@@ -499,25 +500,5 @@ theorem prepareClasses_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ),
   refine ⟨hg.groups.neighbours x hxn, hg.groups.edges x hxn, ?_⟩
   rw [hedge]
   exact isScanOrder_of_groups hl₃ hV hown hg.groups hx
-
-/-- **Section 3** (`sec3:prepare`). The "sets `E_uv` for all `u, v ∈ V` can be prepared in linear
-time at the beginning of the algorithm", so that lines 6 and 7 of FOREST and of CAPFOREST can go
-through the unscanned edges of a node `x` neighbour by neighbour.
-
-The memory holds, for each node `x`, a list `nb x` with an entry `i` for each node `y` adjacent to
-`x`, and for each such entry a list `ed i` with an entry `h` for each edge of `E_xy`. In a linked
-list, the pointer `i + 1` leads to the entry `i`, and `0` is the end: the list `nb x` starts at
-`nhead[x]` and goes on by `nnext`, and `nto[i]` is `y`; the list `ed i` starts at `ehead[i]` and
-goes on by `enext`, and `hedge[h]` is the edge. `IsScanOrder G ∅ x` says that these are the nodes
-adjacent to `x`, each once, each with the edges of `E_xy`, each once. -/
-theorem prepare_time : ∃ (P : Program) (C : ℕ), ∀ G : Graph ℕ ℕ, IsMultigraph G →
-    ∀ s : Memory, s.HoldsGraph G → ∃ t s', Runs P s t s' ∧ t ≤ C * (V(G).ncard + E(G).ncard) ∧
-      ∃ nb ed : ℕ → List ℕ, ∀ x ∈ V(G),
-        Chain (s'.natArray "nnext") (s'.natArray "nhead" x) (nb x) ∧
-          (∀ i ∈ nb x, Chain (s'.natArray "enext") (s'.natArray "ehead" i) (ed i)) ∧
-            IsScanOrder G ∅ x ((nb x).map fun i =>
-              (s'.natArray "nto" i, (ed i).map (s'.natArray "hedge"))) := by
-  obtain ⟨C, h⟩ := prepareClasses_spec
-  exact ⟨prepareClasses, C, fun G hG s hs => h s G hG hs⟩
 
 end Nagamochi1992.Programs

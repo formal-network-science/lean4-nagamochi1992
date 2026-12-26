@@ -15,7 +15,8 @@ procedure of the paper. -/
 
 namespace Nagamochi1992.Programs
 
-open Graph Program
+open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 /-! ### The parts common to TESTEC and MINCUT -/
 
@@ -27,7 +28,7 @@ private theorem record_spec (s : Memory) :
       (¬ 0 < s.nat "better" → s'.nat "has" = s.nat "has" ∧
         s'.natArray "side" = s.natArray "side") := by
   refine Within.of_wp ?_
-  simp only [record, wp_cond, wp_seq, wp_setNat, wp_skip, NatExpr.eval, Test.Holds]
+  simp only [record, wp_cond, wp_seq, wp_setNat, wp_skip, RAM.NatExpr.eval, RAM.Test.Holds]
   refine ⟨by omega, fun hb => ⟨by omega, ?_⟩, fun hb => ⟨by omega, by simp [hb]⟩⟩
   refine (Within.forLt (c := 2) (N := s.nat "n") (fun j s' => s'.nat "has" = 1 ∧
     s'.nat "wmin" = s.nat "wmin" ∧ s'.natArray "rep" = s.natArray "rep" ∧
@@ -38,7 +39,7 @@ private theorem record_spec (s : Memory) :
     have hold : ∀ i < j + 1, i ≠ j → s₁.natArray "side" i =
         if s.natArray "rep" i = s.nat "wmin" then 1 else 0 := fun i hi hij => hside i (by omega)
     by_cases h : s.natArray "rep" j = s.nat "wmin"
-    · simp only [wp_cond, wp_setNatArray, NatExpr.eval, Test.Holds, hi, hw, hrep, h,
+    · simp only [wp_cond, wp_setNatArray, RAM.NatExpr.eval, RAM.Test.Holds, hi, hw, hrep, h,
         true_implies, not_true_eq_false, false_implies, and_true]
       refine ⟨by omega, by omega, by simpa using hi, by simpa using hn, by simpa using hh,
         by simpa using hw, by simpa using hrep, fun i hij => ?_⟩
@@ -46,7 +47,7 @@ private theorem record_spec (s : Memory) :
       · subst hij'
         simp [h]
       · simpa [Function.update_of_ne hij'] using hold i hij hij'
-    · simp only [wp_cond, wp_setNatArray, NatExpr.eval, Test.Holds, hi, hw, hrep, h,
+    · simp only [wp_cond, wp_setNatArray, RAM.NatExpr.eval, RAM.Test.Holds, hi, hw, hrep, h,
         not_false_eq_true, true_implies, false_implies, true_and]
       refine ⟨by omega, by omega, by simpa using hi, by simpa using hn, by simpa using hh,
         by simpa using hw, by simpa using hrep, fun i hij => ?_⟩
@@ -71,7 +72,7 @@ private theorem initRep_spec (s : Memory) :
     (by decide) rfl (by simp) ?_).mono le_rfl fun s' h' => h'.1
   rintro j s₁ hj hi hn hrep
   refine Within.of_wp ?_
-  simp only [wp_setNatArray, NatExpr.eval, hi]
+  simp only [wp_setNatArray, RAM.NatExpr.eval, hi]
   refine ⟨le_rfl, by simpa using hi, by simpa using hn, fun i hij => ?_⟩
   by_cases hij' : i = j
   · simp [hij']

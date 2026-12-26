@@ -11,7 +11,8 @@ merging of parallel edges, and of the sparse subgraph of Section 1. -/
 
 namespace Nagamochi1992.Programs
 
-open Graph Program
+open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {s s' : Memory} {G : Graph ℕ ℕ}
 
@@ -32,9 +33,9 @@ theorem card_bounds (hG : IsMultigraph G) (h : ¬ E(G).ncard + 1 < V(G).ncard) :
 /-- `computeConnectivity` computes `λ(G)` and a minimum cut in time `O(|E||V| + 1)`.
 
 Departure from the paper: the paper runs TESTEC on every graph. The program first tests
-`|E| < |V| - 1`, which only a disconnected graph satisfies, since for a graph without edges the bound
-leaves no time to look at the nodes. Its loop stops at a graph with minimum degree `0`, in which
-there is no edge to choose for the contraction. -/
+`|E| < |V| - 1`, which only a disconnected graph satisfies, since for a graph without edges the
+bound leaves no time to look at the nodes. Its loop stops at a graph with minimum degree `0`, in
+which there is no edge to choose for the contraction. -/
 theorem computeConnectivity_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), IsMultigraph G →
     s.HoldsGraph G → Within computeConnectivity s (C * (E(G).ncard * V(G).ncard + 1)) fun s' =>
       s'.nat "k" = edgeConnectivity G ∧ IsMinimumCut G (s'.markedEdges G) ∧
@@ -115,8 +116,8 @@ private theorem markPrefix_spec (hs : s.HoldsGraph G) :
     (ncard_edgeSet_of_holds hs).symm (by simp) ?_).mono le_rfl ?_
   · rintro j s' hj hi hn ⟨hk, hq, hF⟩
     refine Within.of_wp (wp_cond.2 ⟨by omega, fun hb => ?_, fun hb => ?_⟩) <;>
-      simp only [Test.Holds, NatExpr.eval, hk, hq, hi, not_lt] at hb <;>
-      simp only [wp_setNatArray, NatExpr.eval, Memory.nat_setNatArray, Memory.natArray_setNat,
+      simp only [RAM.Test.Holds, RAM.NatExpr.eval, hk, hq, hi, not_lt] at hb <;>
+      simp only [wp_setNatArray, RAM.NatExpr.eval, Memory.nat_setNatArray, Memory.natArray_setNat,
         Memory.natArray_setNatArray, Memory.nat_setNat, hi, hn, hk, hq] <;>
       refine ⟨by omega, trivial, trivial, by simp, by simp, fun e he => ?_⟩ <;>
       rcases Nat.lt_succ_iff_lt_or_eq.1 he with he | rfl
@@ -140,7 +141,7 @@ theorem sparseSubgraph_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ),
     refine ⟨l, _, hl, ?_⟩
     rw [hf.nat _ (by decide)] at hs'
     ext e
-    simp only [Memory.markedEdges, Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop]
+    simp only [RAM.Memory.markedEdges, Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop]
     constructor
     · rintro ⟨he, hFe⟩
       exact ⟨_, ⟨(hq e he).1, (hs' e he).1 hFe⟩, he, rfl⟩
@@ -170,7 +171,7 @@ theorem runCapforest_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ) (c
       (by decide) hm (by simp [hf₁.realArray "c" (by decide)]) ?_).seq ?_
     · rintro j s' hj hi hn ⟨hc, hw⟩
       refine Within.of_wp ?_
-      simp only [wp_setRealArray, NatExpr.eval, RealExpr.eval, Memory.nat_setRealArray,
+      simp only [wp_setRealArray, RAM.NatExpr.eval, RAM.RealExpr.eval, Memory.nat_setRealArray,
         Memory.realArray_setNat, Memory.realArray_setRealArray, hi, hn, hc]
       refine ⟨le_rfl, trivial, trivial, by simp, fun e he => ?_⟩
       rcases Nat.lt_succ_iff_lt_or_eq.1 he with he | rfl
@@ -211,7 +212,7 @@ theorem markCurrent_spec {R : Set ℕ} (hG : IsMultigraph G) (hs : s.HoldsGraph 
     (by decide) (ncard_edgeSet_of_holds hs).symm (by simp) ?_).seq ?_
   · rintro j s' hj hi hn hF
     refine Within.of_wp ?_
-    simp only [wp_setNatArray, NatExpr.eval, Memory.nat_setNatArray, Memory.natArray_setNat,
+    simp only [wp_setNatArray, RAM.NatExpr.eval, Memory.nat_setNatArray, Memory.natArray_setNat,
       Memory.natArray_setNatArray, hi, hn]
     refine ⟨le_rfl, trivial, trivial, fun e he => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 he with he | rfl
@@ -225,7 +226,7 @@ theorem markCurrent_spec {R : Set ℕ} (hG : IsMultigraph G) (hs : s.HoldsGraph 
         simp [hF e he]⟩ ?_).mono le_rfl ?_
     · rintro j s' hj hi hn ⟨heid, hF⟩
       refine Within.of_wp ?_
-      simp only [wp_setNatArray, NatExpr.eval, Memory.nat_setNatArray, Memory.natArray_setNat,
+      simp only [wp_setNatArray, RAM.NatExpr.eval, Memory.nat_setNatArray, Memory.natArray_setNat,
         Memory.natArray_setNatArray, hi, hn, heid]
       refine ⟨le_rfl, trivial, trivial, by simp, fun e he => ?_⟩
       have hsucc : (∃ i < j + 1, s.natArray "eid" i = e) ↔
@@ -244,7 +245,7 @@ theorem markCurrent_spec {R : Set ℕ} (hG : IsMultigraph G) (hs : s.HoldsGraph 
       ext e
       have hlt : e ∈ E(G) ↔ e < E(G).ncard := by
         rw [ncard_edgeSet_of_holds hs, hs.edgeSet_eq, Set.mem_ofPred_eq]
-      rw [Memory.markedEdges, Set.mem_ofPred_eq, ← hR.image_eq]
+      rw [RAM.Memory.markedEdges, Set.mem_ofPred_eq, ← hR.image_eq]
       constructor
       · rintro ⟨he, hFe⟩
         exact (hF₂ e (hlt.1 he)).1 hFe

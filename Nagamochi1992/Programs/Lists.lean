@@ -1,7 +1,7 @@
 module
 
-public import Nagamochi1992.Machine.Loops
-public import Nagamochi1992.Programs.Chain
+public import AlgorithmAnalysis.RAM.Loops
+public import Nagamochi1992.Programs.Representation
 
 /-! # The lists of incident edges
 
@@ -14,6 +14,7 @@ a triple `ent i = (x, e, y)`: it is in the list of `x` and stands for the edge `
 namespace Nagamochi1992.Programs
 
 open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 /-- The lists of the nodes of `V` hold the entries below `h`, and `ent` describes the entries. -/
 structure HoldsEntries (s : Memory) (V : Set ℕ) (ent : ℕ → ℕ × ℕ × ℕ) (h : ℕ) : Prop where

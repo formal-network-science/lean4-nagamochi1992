@@ -14,7 +14,8 @@ the total time is linear. -/
 
 namespace Nagamochi1992.Programs
 
-open Graph Program Function
+open Graph Function
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 /-! ### The scan of a list of pairs -/
 
@@ -235,7 +236,8 @@ theorem ForestMemory.iteration {H : Graph ℕ ℕ} (hH : IsMultigraph H) {s : Me
     rw [wp_seq, wp_setNatArray]
     refine ⟨by omega, ?_⟩
     obtain ⟨u, hu⟩ : ∃ u, (t.setNat "comps" c).setNatArray "done"
-      (NatExpr.eval (t.setNat "comps" c) "x") (NatExpr.eval (t.setNat "comps" c) 𝟏) = u := ⟨_, rfl⟩
+      (RAM.NatExpr.eval (t.setNat "comps" c) "x") (RAM.NatExpr.eval (t.setNat "comps" c) 𝟏) = u :=
+      ⟨_, rfl⟩
     have hur : u.natArray "r" = s.natArray "r" := by simp [← hu, hr]
     have huq : u.natArray "q" = s.natArray "q" := by simp [← hu, hq]
     have hud : ∀ y, u.natArray "done" y = if y = x then 1 else s.natArray "done" y := by

@@ -11,13 +11,14 @@ but it goes on only while `K ≤ T`. If `λ(G)` is not found by then, it applies
 
 namespace Nagamochi1992.Programs
 
-open Graph Program
+open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 /-- `setGoOn` says whether the doubling goes on. -/
 theorem setGoOn_spec (s : Memory) : Within setGoOn s 4 fun s' =>
     (0 < s'.nat "go" ↔ s.nat "K" ≤ s.nat "k" ∧ s.nat "K" ≤ s.nat "T") := by
   refine Within.of_wp ?_
-  simp only [setGoOn, wp_seq, wp_setNat, wp_cond, wp_skip, Test.Holds, NatExpr.eval,
+  simp only [setGoOn, wp_seq, wp_setNat, wp_cond, wp_skip, RAM.Test.Holds, RAM.NatExpr.eval,
     Memory.nat_setNat, Nat.lt_succ_iff]
   refine ⟨by omega, by omega, fun h => ⟨by omega, fun h' => ?_, fun h' => ?_⟩, fun h => ?_⟩ <;>
     simp_all

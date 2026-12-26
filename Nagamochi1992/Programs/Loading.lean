@@ -1,7 +1,7 @@
 module
 
 public import Nagamochi1992.Basic.Data.List.Basic
-public import Nagamochi1992.Machine.Loops
+public import AlgorithmAnalysis.RAM.Loops
 public import Nagamochi1992.Programs.Representation
 
 /-! # The input as the current graph -/
@@ -11,6 +11,7 @@ public import Nagamochi1992.Programs.Representation
 namespace Nagamochi1992.Programs
 
 open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {s : Memory} {G : Graph ℕ ℕ}
 
@@ -29,6 +30,21 @@ theorem ncard_vertexSet_of_holds (h : s.HoldsGraph G) : V(G).ncard = s.nat "n" :
 theorem ncard_edgeSet_of_holds (h : s.HoldsGraph G) : E(G).ncard = s.nat "m" := by
   rw [h.edgeSet_eq]
   exact (Set.ncard_eq_toFinset_card' _).trans (by simp)
+
+/-- The input is kept by a program that does not write it. -/
+theorem holdsGraph_frame {s' : Memory} {P : Program} (h : s.HoldsGraph G) (hf : Frame P s s')
+    (hn : "n" ∉ P.natWrites) (hm : "m" ∉ P.natWrites) (hu : "u" ∉ P.natArrayWrites)
+    (hv : "v" ∉ P.natArrayWrites) : s'.HoldsGraph G :=
+  ⟨by rw [hf.nat _ hn]; exact h.vertexSet_eq, by rw [hf.nat _ hm]; exact h.edgeSet_eq,
+    by rw [hf.natArray _ hu, hf.natArray _ hv]; exact h.isLink⟩
+
+/-- The input as a network is kept by a program that does not write it. -/
+theorem holdsNetwork_frame {s' : Memory} {c : ℕ → ℝ} {P : Program} (h : s.HoldsNetwork G c)
+    (hf : Frame P s s') (hn : "n" ∉ P.natWrites) (hm : "m" ∉ P.natWrites)
+    (hu : "u" ∉ P.natArrayWrites) (hv : "v" ∉ P.natArrayWrites) (hc : "c" ∉ P.realArrayWrites) :
+    s'.HoldsNetwork G c where
+  toHoldsGraph := holdsGraph_frame h.toHoldsGraph hf hn hm hu hv
+  capacity_eq := by rw [hf.realArray _ hc]; exact h.capacity_eq
 
 /-! ### Loops and lists of edges -/
 
@@ -56,7 +72,7 @@ theorem loadNodes_within (s : Memory) : Within loadNodes s (3 * s.nat "n" + 3) f
     fun s' _ h _ _ => h.1⟩
   rintro j s' hj hi hn ⟨hN, hI⟩
   apply Within.of_wp
-  simp only [wp_setNatArray, NatExpr.eval, hi]
+  simp only [wp_setNatArray, RAM.NatExpr.eval, hi]
   refine ⟨by omega, by simp [hi], by simp [hn], by simp [hN], fun i hij => ?_⟩
   simp only [Memory.natArray_setNat, Memory.natArray_setNatArray, ite_true, Function.update_apply]
   split_ifs with h
@@ -88,7 +104,7 @@ theorem loadGraph_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), IsMu
     (by simp) (by simp [hm₁]) (by simp [*]) ?_).wp (by omega) ?_⟩
   · rintro j s' hj he hm ⟨hN, hM, hnode, hu, hv, hI⟩
     apply Within.of_wp
-    simp only [wp_seq, wp_setNatArray, NatExpr.eval, he]
+    simp only [wp_seq, wp_setNatArray, RAM.NatExpr.eval, he]
     refine ⟨by omega, by omega, by omega, by simp [he], by simp [hm], by simp [hN], by simp [hM],
       by simp [hnode], by simp [hu], by simp [hv], fun e hej => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hej with hej | rfl

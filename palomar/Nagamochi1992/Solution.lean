@@ -1,7 +1,7 @@
 module
 
 public import Nagamochi1992.Figures
-public import Nagamochi1992.Machine.Basic
+public import Nagamochi1992.Machine
 public import Nagamochi1992.RunningTimes
 
 /-! # Nagamochi, Ibaraki 1992: the proofs of the statements of record

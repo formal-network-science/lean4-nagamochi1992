@@ -1,7 +1,7 @@
 module
 
 public import Nagamochi1992.Section5.Mincut
-public import Nagamochi1992.Machine.Loops
+public import AlgorithmAnalysis.RAM.Loops
 public import Nagamochi1992.Programs.Representation
 
 /-! # The minimum degree of the current graph
@@ -13,7 +13,8 @@ it. The degree of a node `x` is accumulated edge by edge, over the ends of the e
 
 namespace Nagamochi1992.Programs
 
-open Graph Program
+open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {K : Type*} [AddCommMonoid K] {s s' : Memory} {H : Graph ℕ ℕ} {w : ℕ → K}
   {eid a b : ℕ → ℕ} {x j : ℕ}
@@ -77,7 +78,7 @@ private theorem zeroDegNat_spec (h : Current s H) :
     le_rfl ?_
   · rintro j s₁ hj hi hn ⟨hnode, hdeg⟩
     refine Within.of_wp ?_
-    simp only [wp_setNatArray, NatExpr.eval, hi, hnode]
+    simp only [wp_setNatArray, RAM.NatExpr.eval, hi, hnode]
     refine ⟨le_rfl, by simpa using hi, by simpa using hn, by simpa using hnode, fun i hij => ?_⟩
     simp only [Memory.natArray_setNat, Memory.natArray_setNatArray, ite_true, Function.update_apply]
     split
@@ -120,7 +121,7 @@ private theorem minDegNat_spec (h : Current s H) (hw : s.nat "wmin" ∈ V(H)) :
     (by decide) rfl (by simpa using hw) ?_).mono le_rfl ?_
   · rintro j s₁ hj hi hn ⟨harr, hw, hmin⟩
     refine Within.of_wp ?_
-    simp only [wp_cond, wp_setNat, wp_skip, NatExpr.eval, Test.Holds, hi, harr]
+    simp only [wp_cond, wp_setNat, wp_skip, RAM.NatExpr.eval, RAM.Test.Holds, hi, harr]
     refine ⟨by omega, fun hlt => ⟨by omega, by simpa using hi, by simpa using hn, ?_⟩,
       fun hlt => ⟨by omega, trivial, hn, ?_⟩⟩
     · simp only [Memory.natArray_setNat, Memory.nat_setNat]
@@ -148,7 +149,7 @@ private theorem zeroDegReal_spec (h : Current s H) :
     le_rfl ?_
   · rintro j s₁ hj hi hn ⟨hnode, hdeg⟩
     refine Within.of_wp ?_
-    simp only [wp_setRealArray, NatExpr.eval, RealExpr.eval, hi, hnode]
+    simp only [wp_setRealArray, RAM.NatExpr.eval, RAM.RealExpr.eval, hi, hnode]
     refine ⟨le_rfl, by simpa using hi, by simpa using hn, by simpa using hnode, fun i hij => ?_⟩
     simp only [Memory.realArray_setNat, Memory.realArray_setRealArray, ite_true,
       Function.update_apply]
@@ -193,8 +194,8 @@ private theorem minDegReal_spec (h : Current s H) (hw : s.nat "wmin" ∈ V(H)) :
     (by decide) rfl (by simpa using hw) ?_).mono le_rfl ?_
   · rintro j s₁ hj hi hn ⟨harr, harr', hw, hmin⟩
     refine Within.of_wp ?_
-    simp only [wp_cond, wp_setNat, wp_skip, NatExpr.eval, RealExpr.eval, Test.Holds, hi, harr,
-      harr']
+    simp only [wp_cond, wp_setNat, wp_skip, RAM.NatExpr.eval, RAM.RealExpr.eval, RAM.Test.Holds, hi,
+      harr, harr']
     refine ⟨by omega, fun hlt => ⟨by omega, by simpa using hi, by simpa using hn, ?_⟩,
       fun hlt => ⟨by omega, trivial, hn, ?_⟩⟩
     · simp only [Memory.natArray_setNat, Memory.realArray_setNat, Memory.nat_setNat]
@@ -245,7 +246,7 @@ theorem measureNat_spec (hG : IsMultigraph H) (h : Current s H) :
   rw [wp_seq, wp_setNat]
   refine ⟨by omega, ?_⟩
   rw [wp_seq]
-  simp only [NatExpr.eval]
+  simp only [RAM.NatExpr.eval]
   have c₃ : Current (s₂.setNat "wmin" (s₂.natArray "node" 0)) H :=
     c₂.congr (by simp) (by simp) rfl rfl rfl rfl
   refine (minDegNat_spec c₃ (by simpa using c₂.node_mem (hN₂ ▸ hN))).wp (by simp; omega)
@@ -303,7 +304,7 @@ theorem measureReal_spec (hG : IsMultigraph H) (h : Current s H) :
   rw [wp_seq, wp_setNat]
   refine ⟨by omega, ?_⟩
   rw [wp_seq]
-  simp only [NatExpr.eval]
+  simp only [RAM.NatExpr.eval]
   have c₃ : Current (s₂.setNat "wmin" (s₂.natArray "node" 0)) H :=
     c₂.congr (by simp) (by simp) rfl rfl rfl rfl
   refine (minDegReal_spec c₃ (by simpa using c₂.node_mem (hN₂ ▸ hN))).wp (by simp; omega)

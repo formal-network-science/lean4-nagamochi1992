@@ -15,5 +15,4 @@ These results are about the objects of the paper: multigraphs with named edges, 
 and programs. Their modules import, besides Mathlib and the libraries this repository requires, the
 modules that define these objects and their basic properties:
 [`Defs.lean`](../Defs.lean), [`Cuts.lean`](../Cuts.lean), [`Section3/Scan.lean`](../Section3/Scan.lean),
-[`Section3/ScanLemmas.lean`](../Section3/ScanLemmas.lean), [`Machine/`](../Machine), and the programs of
-the heap in [`Programs/Code.lean`](../Programs/Code.lean). They import no result of the paper.
+[`Section3/ScanLemmas.lean`](../Section3/ScanLemmas.lean). They import no result of the paper.

@@ -12,7 +12,8 @@ plays the part of the power of two in (5.7). -/
 
 namespace Nagamochi1992.Programs
 
-open Graph Program
+open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {s s' : Memory} {G : Graph ℕ ℕ} {l : List ℕ} {q : ℕ → ℕ}
 
@@ -31,13 +32,6 @@ theorem threshold_bounds {n p : ℕ} (hn : 2 ≤ n) :
   have h4 := Nat.mul_le_mul_right n h2
   have h5 := Nat.mul_le_mul_left (n ^ 2) hlog
   constructor <;> nlinarith
-
-/-- The input as a network is kept by a program that does not write it. -/
-theorem holdsNetwork_frame {c : ℕ → ℝ} {P : Program} (h : s.HoldsNetwork G c) (hf : Frame P s s')
-    (hn : "n" ∉ P.natWrites) (hm : "m" ∉ P.natWrites) (hu : "u" ∉ P.natArrayWrites)
-    (hv : "v" ∉ P.natArrayWrites) (hc : "c" ∉ P.realArrayWrites) : s'.HoldsNetwork G c where
-  toHoldsGraph := holdsGraph_frame h.toHoldsGraph hf hn hm hu hv
-  capacity_eq := by rw [hf.realArray _ hc]; exact h.capacity_eq
 
 /-- The first phase of the computations: the input gets unit capacities, its parallel edges are
 merged, and `T` is computed, in time `O(|V| + |E|)`. -/

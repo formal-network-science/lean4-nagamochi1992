@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Nat.Count
 public import Nagamochi1992.Section5.Mincut
-public import Nagamochi1992.Programs.Chain
+public import Nagamochi1992.Programs.Representation
 public import Nagamochi1992.Programs.Merge
 
 /-! # Preparations and results of the programs -/
@@ -12,6 +12,7 @@ public import Nagamochi1992.Programs.Merge
 namespace Nagamochi1992.Programs
 
 open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {s : Memory} {G : Graph ℕ ℕ}
 
@@ -59,7 +60,7 @@ theorem markCut_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), IsMult
     have key : ∀ i, i < j + 1 → i ≠ j → s'.natArray "F" i =
         if s.natArray "side" (s.natArray "u" i) = s.natArray "side" (s.natArray "v" i)
           then 0 else 1 := fun i hi hij => hI i (by omega)
-    simp only [wp_cond, wp_setNatArray, NatExpr.eval, Test.Holds, he, hu, hv, hs]
+    simp only [wp_cond, wp_setNatArray, RAM.NatExpr.eval, RAM.Test.Holds, he, hu, hv, hs]
     refine ⟨by omega, fun ht => ⟨by omega, by simp [he], by simp [hm], by simp [hu], by simp [hv],
       by simp [hs], fun i hi => ?_⟩, fun ht => ⟨by omega, by simp [he], by simp [hm], by simp [hu],
         by simp [hv], by simp [hs], fun i hi => ?_⟩⟩ <;>
@@ -71,7 +72,7 @@ theorem markCut_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), IsMult
   · rintro s' ⟨⟨-, -, -, hI⟩, -, -⟩
     refine ⟨?_, fun e he => ?_⟩
     · ext e
-      rw [hmem, Memory.markedEdges, Set.mem_ofPred_eq]
+      rw [hmem, RAM.Memory.markedEdges, Set.mem_ofPred_eq]
       refine and_congr_right fun he => ?_
       rw [hI e ((holds_mem_edgeSet h).1 he)]
       split_ifs with h' <;> simp [h']
@@ -93,7 +94,7 @@ theorem disconnected_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), I
     ∀ e < j, s'.natArray "F" e = 0) (by simp) (by simp) (by simp) ?_).wp (by omega) ?_⟩
   · rintro j s' hj he hm ⟨hk, hI⟩
     apply Within.of_wp
-    simp only [wp_setNatArray, NatExpr.eval, he]
+    simp only [wp_setNatArray, RAM.NatExpr.eval, he]
     refine ⟨by omega, by simp [he], by simp [hm], by simp [hk], fun i hij => ?_⟩
     simp only [Memory.natArray_setNat, Memory.natArray_setNatArray, ite_true, Function.update_apply]
     split_ifs
@@ -122,7 +123,8 @@ theorem countCut_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), IsMul
   · rintro j s' hj he hm ⟨hF', hk⟩
     apply Within.of_wp
     have hFj := hF j ((holds_mem_edgeSet h).2 hj)
-    simp only [wp_cond, wp_skip, wp_setNat, NatExpr.eval, Test.Holds, he, hF', Nat.count_succ]
+    simp only [wp_cond, wp_skip, wp_setNat, RAM.NatExpr.eval, RAM.Test.Holds, he, hF',
+      Nat.count_succ]
     refine ⟨by omega, fun ht => ⟨by omega, by simp, by simp [hm], by simp [hF'], ?_⟩,
       fun ht => ⟨by omega, by simp [he], by simp [hm], by simp [hF'], ?_⟩⟩
     · simp [ht, hk]
@@ -131,7 +133,7 @@ theorem countCut_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), IsMul
     rw [hk, Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
     congr 1
     ext e
-    simp [Memory.markedEdges, holds_mem_edgeSet h]
+    simp [RAM.Memory.markedEdges, holds_mem_edgeSet h]
 
 /-- A graph with `|E| < |V| - 1` is disconnected. -/
 theorem not_connected_of_card_lt (hG : IsMultigraph G) (h : E(G).ncard + 1 < V(G).ncard) :
@@ -192,7 +194,7 @@ theorem buildClasses_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), I
         3 * (s.nat "m" + 1 - s'.nat "i") + 4 * s.nat "m" + 3 ≤ k)
     ⟨by simp, by simp, by simp, by simp, by simp; omega⟩ ?_⟩
   rintro s₁ k₁ ⟨hm, hq₁, hi, h0, hk₁⟩
-  simp only [wp_seq, wp_setNatArray, wp_setNat, NatExpr.eval, Test.Holds, hm]
+  simp only [wp_seq, wp_setNatArray, wp_setNat, RAM.NatExpr.eval, RAM.Test.Holds, hm]
   refine ⟨by omega, fun ht => ⟨by omega, by omega, by simp [hm], by simp [hq₁], by simp; omega,
     fun i hi' => ?_, by simp; omega⟩, fun ht => (Within.forLt (c := 2) (N := s.nat "m")
       (fun j s' => s'.natArray "q" = s.natArray "q" ∧ ∀ i ≤ s.nat "m", ∃ l : List ℕ,
@@ -209,7 +211,7 @@ theorem buildClasses_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), I
       by simp⟩⟩
   · rintro j s' hj he hm' ⟨hq', hI⟩
     apply Within.of_wp
-    simp only [wp_seq, wp_setNatArray, NatExpr.eval, Memory.natArray_setNatArray,
+    simp only [wp_seq, wp_setNatArray, RAM.NatExpr.eval, Memory.natArray_setNatArray,
       Memory.nat_setNatArray, he, hq']
     refine ⟨by omega, by omega, by simp, by simp [hm'], by simp [hq'], fun i hi' => ?_⟩
     obtain ⟨l, hl, hnd, hmem⟩ := hI i hi'
@@ -265,7 +267,7 @@ private theorem loadClass_within (l : List ℕ) (s : Memory)
     obtain ⟨hel, hnd⟩ := List.nodup_cons.1 hnd
     apply Within.of_wp
     refine wp_loop_unfold (by omega) (fun _ => ?_) fun h => by simp [hc] at h
-    simp only [wp_seq, wp_setNatArray, wp_setNat, NatExpr.eval, List.length_cons]
+    simp only [wp_seq, wp_setNatArray, wp_setNat, RAM.NatExpr.eval, List.length_cons]
     refine ⟨by omega, by omega, by omega, by omega, by omega, by omega,
       (ih _ (by simpa [hc] using hl) hnd).wp (by omega) ?_⟩
     rintro s' k' ⟨hmap, hab⟩ - -
@@ -409,7 +411,7 @@ theorem loadPrefix_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ) (l :
         rw [edgeSet_prefixGraph] at he
         rw [(hLab e heL).1, (hLab e heL).2, prefixGraph_isLink]
         exact ⟨he.1, h.isLink e he.2⟩
-  simp only [wp_seq, wp_setNat, wp_cond, NatExpr.eval, Test.Holds]
+  simp only [wp_seq, wp_setNat, wp_cond, RAM.NatExpr.eval, RAM.Test.Holds]
   refine ⟨by omega, by omega, fun ht => ⟨by omega, key _ _ ?_ ?_ ?_ ?_ ?_⟩,
     fun ht => ⟨by omega, key _ _ ?_ ?_ ?_ ?_ ?_⟩⟩
   all_goals simp [hm₁, hK₁] at ht ⊢
@@ -458,12 +460,12 @@ theorem threshold_spec : ∃ C : ℕ, ∀ s : Memory, 2 ≤ s.nat "n" →
   refine ⟨11, fun s h2 => ?_⟩
   apply Within.of_wp
   rw [threshold]
-  simp only [wp_seq, wp_setNat, NatExpr.eval]
+  simp only [wp_seq, wp_setNat, RAM.NatExpr.eval]
   refine ⟨by omega, by omega, wp_loop (fun s' k => s'.nat "n" = s.nat "n" ∧
     s'.nat "T" + s'.nat "i" / s.nat "n" = 1 + s.nat "M" / s.nat "n" ∧
       5 * s'.nat "i" + 8 * s.nat "n" + 4 ≤ k) ⟨by simp, by simp, by simp; omega⟩ ?_⟩
   rintro s' k ⟨hn, hT, hk⟩
-  simp only [wp_seq, wp_setNat, NatExpr.eval, Test.Holds, hn]
+  simp only [wp_seq, wp_setNat, RAM.NatExpr.eval, RAM.Test.Holds, hn]
   refine ⟨by omega, fun ht => ⟨by omega, by omega, (subtractLoop_within _).wp ?_ ?_⟩, fun ht =>
     ⟨by omega, wp_loop (fun s' k => 1 ≤ s'.nat "i" ∧ s'.nat "T" + Nat.log 2 (s'.nat "i") =
       s.nat "M" / s.nat "n" + Nat.log 2 (s.nat "n") + 1 ∧ 8 * s'.nat "i" + 1 ≤ k) ?_ ?_⟩⟩
@@ -481,7 +483,7 @@ theorem threshold_spec : ∃ C : ℕ, ∀ s : Memory, 2 ≤ s.nat "n" →
     simp
     omega
   · rintro s'' k'' ⟨hi, hT, hk⟩
-    simp only [wp_seq, wp_setNat, NatExpr.eval, Test.Holds]
+    simp only [wp_seq, wp_setNat, RAM.NatExpr.eval, RAM.Test.Holds]
     refine ⟨by omega, fun ht => ⟨by omega, by omega, by omega,
       (halveLoop_within _ (by simp)).wp ?_ ?_⟩, fun ht => ?_⟩
     · simp
@@ -508,7 +510,7 @@ theorem unitCapacities_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ),
     (by simp) (by simp) (by simp) ?_).mono (by omega) ?_
   · rintro j s' hj he hm ⟨hn, ha, hI⟩
     apply Within.of_wp
-    simp only [wp_setRealArray, NatExpr.eval, RealExpr.eval, he]
+    simp only [wp_setRealArray, RAM.NatExpr.eval, RAM.RealExpr.eval, he]
     refine ⟨by omega, by simp [he], by simp [hm], by simp [hn], by simp [ha], fun i hij => ?_⟩
     simp only [Memory.realArray_setNat, Memory.realArray_setRealArray, ite_true,
       Function.update_apply]
@@ -518,12 +520,5 @@ theorem unitCapacities_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ),
   · rintro s' ⟨⟨hn, ha, hI⟩, hm, -⟩
     exact ⟨⟨by rw [hn]; exact h.vertexSet_eq, by rw [hm]; exact h.edgeSet_eq,
       by rw [ha]; exact h.isLink⟩, fun e he => hI e ((holds_mem_edgeSet h).1 he)⟩
-
-/-- The input is kept by a program that does not write it. -/
-theorem holdsGraph_frame {s' : Memory} {P : Program} (h : s.HoldsGraph G) (hf : Frame P s s')
-    (hn : "n" ∉ P.natWrites) (hm : "m" ∉ P.natWrites) (hu : "u" ∉ P.natArrayWrites)
-    (hv : "v" ∉ P.natArrayWrites) : s'.HoldsGraph G :=
-  ⟨by rw [hf.nat _ hn]; exact h.vertexSet_eq, by rw [hf.nat _ hm]; exact h.edgeSet_eq,
-    by rw [hf.natArray _ hu, hf.natArray _ hv]; exact h.isLink⟩
 
 end Nagamochi1992.Programs

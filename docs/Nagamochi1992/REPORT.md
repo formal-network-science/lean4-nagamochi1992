@@ -56,12 +56,12 @@ published article.
 | --- | --- | --- | --- | --- |
 | `λ(x, y; G_i) ≥ min {λ(x, y; G), i}` for a partition into maximal spanning forests | Lemma 3.1, p. 56 | [8, Lemma 2.1], and Nishizeki and Poljak [10] | [`External.NagamochiIbaraki1992Sparse.lemma2_1`](../../Nagamochi1992/External/NagamochiIbaraki1992Sparse/Forests.lean#L134) | the source's, with the forest that the removed edges miss found directly instead of by induction |
 | FOREST returns such a partition, with `\|E_i\| ≤ \|V\| - 1` | Lemma 3.2, p. 56 | [8, Theorem 2.1] | [`External.NagamochiIbaraki1992Sparse.isForestPartition_labelSet`](../../Nagamochi1992/External/NagamochiIbaraki1992Sparse/Labels.lean#L225), [`External.NagamochiIbaraki1992Sparse.ncard_labelSet_le`](../../Nagamochi1992/External/NagamochiIbaraki1992Sparse/Labels.lean#L239) | the source's for the partition; the sizes by counting along the scan |
-| FOREST runs in time `O(\|V\| + \|E\|)` | Lemma 3.2, p. 56 | [8, Theorem 2.1] | [`lemma3_2_time`](../../Nagamochi1992/RunningTimes.lean#L24), in the paper's library | buckets by labels, as in the source |
-| A `k`-edge-connected multigraph has a `k`-edge-connected spanning subgraph with at most `k\|V\|` edges, found in time `O(\|E\|)` | Section 1, p. 54 | [8, Section 2] | [`isEdgeConnected_prefixGraph`](../../Nagamochi1992/Section3/Forest.lean#L186), [`sparse_time`](../../Nagamochi1992/RunningTimes.lean#L34), in the paper's library | the first `k` forests, as in the source |
+| FOREST runs in time `O(\|V\| + \|E\|)` | Lemma 3.2, p. 56 | [8, Theorem 2.1] | [`lemma3_2_time`](../../Nagamochi1992/RunningTimes.lean#L26), in the paper's library | buckets by labels, as in the source |
+| A `k`-edge-connected multigraph has a `k`-edge-connected spanning subgraph with at most `k\|V\|` edges, found in time `O(\|E\|)` | Section 1, p. 54 | [8, Section 2] | [`isEdgeConnected_prefixGraph`](../../Nagamochi1992/Section3/Forest.lean#L186), [`sparse_time`](../../Nagamochi1992/RunningTimes.lean#L57), in the paper's library | the first `k` forests, as in the source |
 | `\|E_i ∩ E(t)\| = 1` for the last node `t` and `i ≤ \|E(t)\|` | Lemma 3.3 (2), p. 57 | [8, Lemma 2.6], in its proof | [`External.NagamochiIbaraki1992Sparse.lemma2_6`](../../Nagamochi1992/External/NagamochiIbaraki1992Sparse/Labels.lean#L318) | the source's |
 | `λ(u, v; G_i) ≥ i` for an edge `(u, v)` of `E_i` | Lemma 3.3 (3), p. 57 | [8, Lemma 2.4] | [`External.NagamochiIbaraki1992Sparse.le_localConnectivity_label`](../../Nagamochi1992/External/NagamochiIbaraki1992Sparse/Labels.lean#L291) | an induction on the scanned nodes; the source compares the roots of two trees |
 | The maximum value of a flow is the minimum capacity of a cut | pp. 60, 62 | "the max-flow min-cut theorem", without a reference: L. R. Ford and D. R. Fulkerson, Canad. J. Math. 8 (1956), 399–404, <https://doi.org/10.4153/CJM-1956-045-5> | [`External.MaxFlowMinCut.exists_isFlow_outflow_eq_capacity`](../../Nagamochi1992/External/MaxFlowMinCut/Undirected.lean#L197), [`External.MaxFlowMinCut.outflow_le_capacity`](../../Nagamochi1992/External/MaxFlowMinCut/Undirected.lean#L172) | from the theorem of CSLib Frontier for real capacities |
-| A priority queue on which `\|V\|` operations INSERT, FINDMAX and DELETEMAX and `\|E\|` operations INCREASE take time `O(\|E\| + \|V\| log \|V\|)` | the time of CAPFOREST, p. 61 | [3, Theorem 1]: M. L. Fredman and R. E. Tarjan, FOCS 1984, and J. ACM 34 (1987), 596–615, <https://doi.org/10.1145/28869.28874> | [`External.FredmanTarjan1984.heapInsert_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L112), [`External.FredmanTarjan1984.heapIncrease_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L127), [`External.FredmanTarjan1984.heapDeleteMax_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L155) | hollow heaps, a later structure: T. D. Hansen, H. Kaplan, R. E. Tarjan and U. Zwick, ACM Trans. Algorithms 13 (2017), 42, <https://doi.org/10.1145/3093240>, with a variant of their analysis |
+| A priority queue on which `\|V\|` operations INSERT, FINDMAX and DELETEMAX and `\|E\|` operations INCREASE take time `O(\|E\| + \|V\| log \|V\|)` | the time of CAPFOREST, p. 61 | [3, Theorem 1]: M. L. Fredman and R. E. Tarjan, FOCS 1984, and J. ACM 34 (1987), 596–615, <https://doi.org/10.1145/28869.28874> | [`External.FredmanTarjan1984.heapInsert_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L39), [`External.FredmanTarjan1984.heapIncrease_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L47), [`External.FredmanTarjan1984.heapDeleteMax_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L57) | hollow heaps, a later structure: T. D. Hansen, H. Kaplan, R. E. Tarjan and U. Zwick, ACM Trans. Algorithms 13 (2017), 42, <https://doi.org/10.1145/3093240>, with a variant of their analysis |
 
 The paper uses the statements of these results, but for [8, Lemma 2.6], where it uses a fact from the proof (E2). [8]
 was read. The articles of Ford and Fulkerson and of Fredman and Tarjan were not: the paper's use of them is standard.
@@ -73,7 +73,7 @@ was read. The articles of Ford and Fulkerson and of Fredman and Tarjan were not:
 | A set `F` of edges separates two nodes exactly when it contains `E(X)` for a set `X` with one of the two | pp. 57, 60, 62 | [`not_joined_deleteEdges_iff`](../../Nagamochi1992/Cuts.lean#L66) |
 | `λ(G)` is the least of the numbers `\|E(X)\|` for `X ≠ ∅, V`, so that `λ(G) < k` gives an `X` with `\|E(X)\| = λ(G)` | p. 57 | [`isLeast_edgeConnectivity`](../../Nagamochi1992/Section2.lean#L58), from (2.1) |
 | The degrees add up to `2\|E\|` | (2.3), p. 55 | [`sum_ncard_edgeCut_singleton`](../../Nagamochi1992/Section2.lean#L146) |
-| A connected graph has at least `\|V\| - 1` edges, so that `O(\|V\| + \|E\|)` is `O(\|E\|)` | p. 59 | [`Programs.not_connected_of_card_lt`](../../Nagamochi1992/Programs/Preparations.lean#L137) |
+| A connected graph has at least `\|V\| - 1` edges, so that `O(\|V\| + \|E\|)` is `O(\|E\|)` | p. 59 | [`Programs.not_connected_of_card_lt`](../../Nagamochi1992/Programs/Preparations.lean#L139) |
 | The value of a flow is at most the capacity of any set of edges that separates its ends | p. 63 | [`maxFlow_le_capacity`](../../Nagamochi1992/Section5/Capforest.lean#L304) |
 | Rational capacities have a common denominator, and there are rational numbers in every interval | pp. 62, 65 | [`exists_common_denominator`](../../Nagamochi1992/Section5/Capforest.lean#L254), [`exists_equationA3`](../../Nagamochi1992/Appendix.lean#L73) |
 
@@ -130,7 +130,7 @@ on only in that case (E3). So the bound holds for every graph with an edge: a gr
 one more application of FOREST, in time `O(|V| + |E|)`, which is `O(|E||V|)`. The proof does not say this. For a graph
 without edges the bound is `0`, which no program meets. The formalization writes `|E||V| + 1`, and also `+ 1` in
 Corollaries 4.1 (2) and 5.1, whose bounds are `0` for such a graph too. Constant time does not allow a look at the
-nodes, so that [`Programs.computeConnectivity`](../../Nagamochi1992/Programs/Code.lean#L421) first tests
+nodes, so that [`computeConnectivity`](https://github.com/vltanh/lean4-algorithm-analysis/blob/925f0b5e6b6efd45b8990151c6ca8a46d898bcb5/AlgorithmAnalysis/Graphs/Cuts/NagamochiIbaraki.lean) first tests
 `|E| < |V| - 1`, which only a disconnected graph satisfies.
 
 ### E5. The minimum cut of Corollary 4.1 (1) when `λ(G) = k` (pp. 59–60)
@@ -142,8 +142,8 @@ have the nodes `0, 1, 2`, two edges `a` and `b` between `1` and `2`, and an edge
 a cut of `G`. The statement is true. With `K = k + 1`, `λ(G) ≤ k` gives `λ(G_K) < K`, so that the paper's argument
 applies to `G_K`, and `λ(G) ≥ k` if and only if `λ(G_K) ≥ k`. The time does not change. The proof of part (2) finds the
 cut after a test with `λ(G) < k`, so that it is not affected.
-[`corollary4_1_1`](../../Nagamochi1992/RunningTimes.lean#L65) is the statement as printed, and
-[`Programs.checkConnectivity`](../../Nagamochi1992/Programs/Code.lean#L434) applies TESTEC to `G_{k+1}`.
+[`corollary4_1_1`](../../Nagamochi1992/RunningTimes.lean#L89) is the statement as printed, and
+[`checkConnectivity`](https://github.com/vltanh/lean4-algorithm-analysis/blob/925f0b5e6b6efd45b8990151c6ca8a46d898bcb5/AlgorithmAnalysis/Graphs/Cuts/NagamochiIbaraki.lean) applies TESTEC to `G_{k+1}`.
 
 ### E6. The components of `G_k - F` (p. 60)
 
@@ -212,7 +212,7 @@ Section 1 announces "time bounds `O(|E| + min {k|V|², p|V| + |V|² log |V|})` f
 `k`-edge-connected". The body proves this for `k|V|²` alone (Corollary 4.1 (1)), and Corollary 5.1 has the minimum with
 `λ(G)`, not with `k`. The claim follows from Corollary 4.1 (1) and Theorem 5.1: with `T = ⌊p/|V|⌋ + ⌊log₂ |V|⌋ + 1`,
 apply TESTEC to `G_k` when `k ≤ T`, and MINCUT to `N(G)` otherwise
-([`test_time`](../../Nagamochi1992/RunningTimes.lean#L162)).
+([`test_time`](../../Nagamochi1992/RunningTimes.lean#L191)).
 
 ### E14. Misprints and small slips
 
@@ -236,7 +236,7 @@ apply TESTEC to `G_k` when `k ≤ T`, and MINCUT to `N(G)` otherwise
 | "`E(t) ∩ E_{δ(G')} ≠ ∅`" (p. 58) | `δ(G') ≥ 1` | a graph with an isolated node (E1) | hypothesis `hδ` of [`inter_edgeCut_last_nonempty`](../../Nagamochi1992/Section4/Testec.lean#L129) |
 | "`G_k - F` consists of two connected components" (p. 60) | `G_k` connected | three nodes and no edge (E6) | hypothesis `hc` of [`equation4_8`](../../Nagamochi1992/Section4/Testec.lean#L168); [`IsMinimumCut.exists_eq_edgeCut`](../../Nagamochi1992/Section4/Testec.lean#L149) gives a set `X` without it |
 | the maximum of `q` over `E(t)`, in the proof of Lemma 5.1 (1) (p. 62) | `E(t) ≠ ∅` | an isolated last node (E9) | hypothesis `ht` of [`isGreatest_last`](../../Nagamochi1992/Section5/Capforest.lean#L115) |
-| Section 1, a sparse subgraph with `\|E'\| ≤ k\|V\|` in time `O(\|E\|)`, and the test of `k`-edge-connectivity | `k ≥ 1` | `k = 0` and a graph without edges | hypothesis of [`sparse_time`](../../Nagamochi1992/RunningTimes.lean#L34) and [`test_time`](../../Nagamochi1992/RunningTimes.lean#L162); the paper calls `k` positive in the sentence before |
+| Section 1, a sparse subgraph with `\|E'\| ≤ k\|V\|` in time `O(\|E\|)`, and the test of `k`-edge-connectivity | `k ≥ 1` | `k = 0` and a graph without edges | hypothesis of [`sparse_time`](../../Nagamochi1992/RunningTimes.lean#L57) and [`test_time`](../../Nagamochi1992/RunningTimes.lean#L191); the paper calls `k` positive in the sentence before |
 
 Lemmas 4.2 and 5.3 themselves suppose the sequence, and need no hypothesis of connectedness.
 
@@ -250,7 +250,7 @@ Lemmas 4.2 and 5.3 themselves suppose the sequence, and need no hypothesis of co
 | Lemma A | that `G` is connected, which the proof uses | [`lemmaA`](../../Nagamochi1992/Appendix.lean#L255) has no such hypothesis; [`lemmaA_of_connected`](../../Nagamochi1992/Appendix.lean#L241) is the paper's proof (Section 7) |
 | Lemma 5.3 | `\|V\| ≥ 3` | dropped in [`lemma5_3`](../../Nagamochi1992/Section5/Mincut.lean#L218): for two nodes it says `c(N) = δ(N)` |
 | The merging of parallel edges (p. 64) | that the capacities are positive | dropped in [`exists_isMerging`](../../Nagamochi1992/Section5/Mincut.lean#L361) |
-| Theorem 5.1, second bound | that `G` is simple: `O(\|E\|\|V\| + \|V\|² log \|V\|)` holds for every network, as the abstract says, since `p ≤ \|E\|` | [`theorem5_1`](../../Nagamochi1992/RunningTimes.lean#L102) |
+| Theorem 5.1, second bound | that `G` is simple: `O(\|E\|\|V\| + \|V\|² log \|V\|)` holds for every network, as the abstract says, since `p ≤ \|E\|` | [`theorem5_1`](../../Nagamochi1992/RunningTimes.lean#L128) |
 
 In the Challenge, Lemma 5.3 and the second bound of Theorem 5.1 are stated without these hypotheses. The other results
 of the table are not in it.
@@ -344,7 +344,7 @@ formalization's:
 
 In Corollary 5.1 the program uses `T = ⌊p/|V|⌋ + ⌊log₂ |V|⌋ + 1` in place of the power of two of (5.7): the doubling
 goes on while `K ≤ T`. The argument is the paper's, since `T|V|²` is of the order of `p|V| + |V|² log |V|`
-([`Programs.threshold_bounds`](../../Nagamochi1992/Programs/Threshold.lean#L22)).
+([`Programs.threshold_bounds`](../../Nagamochi1992/Programs/Threshold.lean#L23)).
 
 [`lemmaA`](../../Nagamochi1992/Appendix.lean#L255) goes beyond the paper: it treats also a disconnected graph, where
 some `E⁻(x_i)` is empty, and no other proof uses it. For cited results the arguments are in Section 2, and those that
@@ -358,10 +358,10 @@ in the proofs.
 | Label | Lean | Results from prior work used |
 | --- | --- | --- |
 | `sec1:sparse` | [`isEdgeConnected_prefixGraph`](../../Nagamochi1992/Section3/Forest.lean#L186) | [8, Lemma 2.1], [8, Theorem 2.1] |
-| `sec1:sparse.time` | [`sparse_time`](../../Nagamochi1992/RunningTimes.lean#L34) | [8, Lemma 2.1], [8, Theorem 2.1] |
+| `sec1:sparse.time` | [`sparse_time`](../../Nagamochi1992/RunningTimes.lean#L57) | [8, Lemma 2.1], [8, Theorem 2.1] |
 | `sec1:few-edges` | [`not_isEdgeConnected_of_card_lt`](../../Nagamochi1992/Section2.lean#L197) | none |
 | `sec1:pairs` | [`adjacentPairs_le`](../../Nagamochi1992/Section5/Mincut.lean#L457) | none |
-| `sec1:test` | [`test_time`](../../Nagamochi1992/RunningTimes.lean#L162) | [8, Lemma 2.1], [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1], max-flow min-cut, [3, Theorem 1] |
+| `sec1:test` | [`test_time`](../../Nagamochi1992/RunningTimes.lean#L191) | [8, Lemma 2.1], [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1], max-flow min-cut, [3, Theorem 1] |
 | `sec2:cut` | [`isCut_edgeCut`](../../Nagamochi1992/Section2.lean#L24) | none |
 | `eq:2.1` | [`equation2_1`](../../Nagamochi1992/Section2.lean#L32) | none |
 | `sec2:lambda` | [`edgeConnectivity_eq_iff`](../../Nagamochi1992/Section2.lean#L90) | none |
@@ -372,10 +372,10 @@ in the proofs.
 | `lem:3.1` | [`lemma3_1`](../../Nagamochi1992/Section3/Partition.lean#L18) | [8, Lemma 2.1] |
 | `sec3:line-6` | [`forest_line6`](../../Nagamochi1992/Section3/Forest.lean#L46) | none |
 | `sec3:selection` | [`forest_iff_ungrouped`](../../Nagamochi1992/Section3/Forest.lean#L106) | none |
-| `sec3:prepare` | [`Programs.prepare_time`](../../Nagamochi1992/Programs/ParallelClasses.lean#L513) | none |
+| `sec3:prepare` | [`prepare_time`](../../Nagamochi1992/RunningTimes.lean) | none |
 | `lem:3.2` | [`lemma3_2_partition`](../../Nagamochi1992/Section3/Forest.lean#L30) | [8, Theorem 2.1] |
-| `lem:3.2.time` | [`lemma3_2_time`](../../Nagamochi1992/RunningTimes.lean#L24) | none |
-| `lem:3.2.time`, another form | [`Programs.forest_spec`](../../Nagamochi1992/Programs/Forest.lean#L386) | none |
+| `lem:3.2.time` | [`lemma3_2_time`](../../Nagamochi1992/RunningTimes.lean#L26) | none |
+| `lem:3.2.time`, another form | [`Programs.forest_spec`](../../Nagamochi1992/Programs/Forest.lean#L388) | none |
 | `fig:2` | [`figure2`](../../Nagamochi1992/Figures.lean#L254) | none |
 | `lem:3.3.1` | [`lemma3_3_1`](../../Nagamochi1992/Section3/Forest.lean#L122) | [8, Lemma 2.1], [8, Theorem 2.1] |
 | `lem:3.3.last` | [`ncard_inter_edgeCut_last`](../../Nagamochi1992/Section3/Forest.lean#L131) | [8, Lemma 2.6] |
@@ -402,28 +402,28 @@ in the proofs.
 | `fig:3.degree` | [`figure3_degree`](../../Nagamochi1992/Figures.lean#L342) | none |
 | `fig:3.cut` | [`figure3_cut`](../../Nagamochi1992/Figures.lean#L370) | none |
 | `thm:4.1.iterations` | [`Testec.iterations`](../../Nagamochi1992/Section4/Testec.lean#L96) | none |
-| `thm:4.1` | [`theorem4_1`](../../Nagamochi1992/RunningTimes.lean#L55) | [8, Lemma 2.4], [8, Lemma 2.6] |
-| `thm:4.1`, another form | [`Programs.testec_spec`](../../Nagamochi1992/Programs/Contractions.lean#L303) | [8, Lemma 2.4], [8, Lemma 2.6] |
+| `thm:4.1` | [`theorem4_1`](../../Nagamochi1992/RunningTimes.lean#L78) | [8, Lemma 2.4], [8, Lemma 2.6] |
+| `thm:4.1`, another form | [`Programs.testec_spec`](../../Nagamochi1992/Programs/Contractions.lean#L305) | [8, Lemma 2.4], [8, Lemma 2.6] |
 | `cor:4.1.1.reduction` | [`le_edgeConnectivity_iff_prefixGraph`](../../Nagamochi1992/Section4/Testec.lean#L204) | [8, Lemma 2.1], [8, Theorem 2.1] |
 | `cor:4.1.1.reduction`, another form | [`edgeConnectivity_prefixGraph_le`](../../Nagamochi1992/Section4/Testec.lean#L192) | none |
 | `eq:4.8` | [`equation4_8`](../../Nagamochi1992/Section4/Testec.lean#L168) | none |
 | `eq:4.8`, another form | [`IsMinimumCut.exists_eq_edgeCut`](../../Nagamochi1992/Section4/Testec.lean#L149) | none |
 | `cor:4.1.1.cut` | [`isMinimumCut_of_prefixGraph`](../../Nagamochi1992/Section4/Testec.lean#L222) | [8, Lemma 2.1], [8, Theorem 2.1] |
-| `cor:4.1.1` | [`corollary4_1_1`](../../Nagamochi1992/RunningTimes.lean#L65) | [8, Lemma 2.1], [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1] |
-| `cor:4.1.1`, another form | [`Programs.loadPrefix_testec_spec`](../../Nagamochi1992/Programs/Phases.lean#L180) | [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1] |
-| `cor:4.1.2` | [`corollary4_1_2`](../../Nagamochi1992/RunningTimes.lean#L75) | [8, Lemma 2.1], [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1] |
+| `cor:4.1.1` | [`corollary4_1_1`](../../Nagamochi1992/RunningTimes.lean#L89) | [8, Lemma 2.1], [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1] |
+| `cor:4.1.1`, another form | [`Programs.loadPrefix_testec_spec`](../../Nagamochi1992/Programs/Phases.lean#L181) | [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1] |
+| `cor:4.1.2` | [`corollary4_1_2`](../../Nagamochi1992/RunningTimes.lean#L100) | [8, Lemma 2.1], [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1] |
 | `sec5:max-flow-min-cut` | [`maxFlow_eq_localMinCut`](../../Nagamochi1992/Section5/Network.lean#L103) | max-flow min-cut |
 | `sec5:minimum-cut` | [`minCut_eq_min_localMinCut`](../../Nagamochi1992/Section5/Network.lean#L121) | none |
 | `sec5:minimum-flow` | [`minCut_eq_min_maxFlow`](../../Nagamochi1992/Section5/Network.lean#L136) | max-flow min-cut |
 | `sec5:integer` | [`minCut_eq_edgeConnectivity_expand`](../../Nagamochi1992/Section5/Network.lean#L230) | none |
-| `sec5:integer.time` | [`integer_time`](../../Nagamochi1992/RunningTimes.lean#L135) | [8, Lemma 2.4], [8, Lemma 2.6] |
+| `sec5:integer.time` | [`integer_time`](../../Nagamochi1992/RunningTimes.lean#L163) | [8, Lemma 2.4], [8, Lemma 2.6] |
 | `sec5:not-polynomial` | [`not_polynomial_in_log_capacity`](../../Nagamochi1992/Section5/Network.lean#L261) | none |
 | `sec5:line-6` | [`capforest_line6`](../../Nagamochi1992/Section3/Forest.lean#L53) | none |
-| `heap:insert` | [`External.FredmanTarjan1984.heapInsert_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L112) | none |
-| `heap:increase` | [`External.FredmanTarjan1984.heapIncrease_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L127) | none |
-| `heap:delete-max` | [`External.FredmanTarjan1984.heapDeleteMax_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L155) | none |
-| `sec5:capforest.time` | [`capforest_time`](../../Nagamochi1992/RunningTimes.lean#L84) | [3, Theorem 1] |
-| `sec5:capforest.time`, another form | [`Programs.capforest_spec`](../../Nagamochi1992/Programs/Capforest.lean#L476) | [3, Theorem 1] |
+| `heap:insert` | [`External.FredmanTarjan1984.heapInsert_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L39) | none |
+| `heap:increase` | [`External.FredmanTarjan1984.heapIncrease_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L47) | none |
+| `heap:delete-max` | [`External.FredmanTarjan1984.heapDeleteMax_spec`](../../Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L57) | none |
+| `sec5:capforest.time` | [`capforest_time`](../../Nagamochi1992/RunningTimes.lean#L110) | [3, Theorem 1] |
+| `sec5:capforest.time`, another form | [`Programs.capforest_spec`](../../Nagamochi1992/Programs/Capforest.lean#L478) | [3, Theorem 1] |
 | `sec5:partition` | [`forest_expand`](../../Nagamochi1992/Section5/Capforest.lean#L49) | none |
 | `lem:5.1.last` | [`isGreatest_last`](../../Nagamochi1992/Section5/Capforest.lean#L115) | none |
 | `lem:5.1.1` | [`lemma5_1_1`](../../Nagamochi1992/Section5/Capforest.lean#L148) | none |
@@ -437,11 +437,11 @@ in the proofs.
 | `lem:5.3` | [`lemma5_3`](../../Nagamochi1992/Section5/Mincut.lean#L218) | max-flow min-cut |
 | `sec5:mincut` | [`Mincut.correct`](../../Nagamochi1992/Section5/Mincut.lean#L306) | [8, Lemma 2.4], max-flow min-cut |
 | `sec5:merge` | [`IsMerging.spec`](../../Nagamochi1992/Section5/Mincut.lean#L463) | none |
-| `sec5:merge.time` | [`merge_time`](../../Nagamochi1992/RunningTimes.lean#L125) | none |
-| `sec5:merge.time`, another form | [`Programs.mergeParallel_spec`](../../Nagamochi1992/Programs/Merge.lean#L392) | none |
-| `thm:5.1` | [`theorem5_1`](../../Nagamochi1992/RunningTimes.lean#L102) | [8, Lemma 2.4], max-flow min-cut, [3, Theorem 1] |
-| `thm:5.1`, another form | [`Programs.mincut_spec`](../../Nagamochi1992/Programs/Contractions.lean#L333) | [8, Lemma 2.4], max-flow min-cut, [3, Theorem 1] |
-| `cor:5.1` | [`corollary5_1`](../../Nagamochi1992/RunningTimes.lean#L152) | [8, Lemma 2.1], [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1], max-flow min-cut, [3, Theorem 1] |
+| `sec5:merge.time` | [`merge_time`](../../Nagamochi1992/RunningTimes.lean#L152) | none |
+| `sec5:merge.time`, another form | [`Programs.mergeParallel_spec`](../../Nagamochi1992/Programs/Merge.lean#L393) | none |
+| `thm:5.1` | [`theorem5_1`](../../Nagamochi1992/RunningTimes.lean#L128) | [8, Lemma 2.4], max-flow min-cut, [3, Theorem 1] |
+| `thm:5.1`, another form | [`Programs.mincut_spec`](../../Nagamochi1992/Programs/Contractions.lean#L335) | [8, Lemma 2.4], max-flow min-cut, [3, Theorem 1] |
+| `cor:5.1` | [`corollary5_1`](../../Nagamochi1992/RunningTimes.lean#L180) | [8, Lemma 2.1], [8, Lemma 2.4], [8, Lemma 2.6], [8, Theorem 2.1], max-flow min-cut, [3, Theorem 1] |
 | `app:union` | [`iUnion_backEdges`](../../Nagamochi1992/Appendix.lean#L37) | none |
 | `app:nonempty` | [`one_le_ncard_backEdges`](../../Nagamochi1992/Appendix.lean#L51) | none |
 | `eq:A.4` | [`equationA_4`](../../Nagamochi1992/Appendix.lean#L97) | none |
@@ -598,18 +598,17 @@ These are checked on paper, but for the one that is marked as proved.
 | --- | --- | --- | --- |
 | Lemma 5.1 (2) for real capacities | integers, then rationals, then a rational approximation that keeps the order of the scan (Lemma A) | an induction along the order of the scan, directly over the reals. Stoer and Wagner prove it for the last two nodes (Frank for multigraphs); for an edge between `x_i` and a later node `y`, their lemma applies to the subgraph on `x_1, …, x_i, y`, which can be scanned in this order, and there the capacity at `y` is at least `q(e)` | Lemma A, (5.3) to (5.6), the network `G(N)` and the reduction to a component in this proof |
 | Corollary 4.1 (1), a minimum cut `F = E(X)` of `G_k` with `\|F\| < k` is a cut of `G` | (3.1) and (4.8) | an edge `e` of `G - F` that leaves `X` is in some `E_j` with `j > k`, so that `λ(u, v; G_k) ≥ k` for its ends, by the forests `E_1, …, E_k` | (3.1) and (4.8) |
-| The same | (3.1) and (4.8) | since `\|F\| < k`, one of the forests `E_1, …, E_k` has no edge that leaves `X`; as it is maximal, no edge of a later set leaves `X`, so that `E(X)` is the same in `G` and in `G_k` ([`edgeCut_prefixGraph_eq`](../../Nagamochi1992/Programs/Phases.lean#L25), proved) | the local connectivities |
+| The same | (3.1) and (4.8) | since `\|F\| < k`, one of the forests `E_1, …, E_k` has no edge that leaves `X`; as it is maximal, no edge of a later set leaves `X`, so that `E(X)` is the same in `G` and in `G_k` ([`edgeCut_prefixGraph_eq`](../../Nagamochi1992/Programs/Phases.lean#L26), proved) | the local connectivities |
 | The correctness of TESTEC | the sequence of all the graphs, with (4.2) to (4.7) | for each contraction `λ(G') = min {δ(G'), λ(G'/{u, v})}`, by Lemmas 4.1 and 3.3, and an induction on `\|V'\|` | the inequalities along the sequence |
 
 ### The formalization
 
-- [`Nagamochi1992/Machine/`](../../Nagamochi1992/Machine) is a small language of programs with a unit-cost semantics and
-  a program logic for time bounds ([`Within`](../../Nagamochi1992/Machine/Basic.lean#L202), amortized costs in the
-  invariants of loops). Nothing in it is about graphs, and another formalization of an algorithm and its running time
-  can use it.
-- [`Nagamochi1992/External/FredmanTarjan1984/`](../../Nagamochi1992/External/FredmanTarjan1984) has a priority queue
-  with constant amortized time for the increase of a key, as a verified program. The algorithms of Dijkstra and Prim
-  need the same operations.
+- The library [Algorithm Analysis](https://github.com/vltanh/lean4-algorithm-analysis) holds the small language of programs with a unit-cost semantics, its program
+  logic for time bounds ([`Within`](https://github.com/vltanh/lean4-algorithm-analysis/blob/925f0b5e6b6efd45b8990151c6ca8a46d898bcb5/AlgorithmAnalysis/RAM/Logic.lean), amortized costs in the invariants of loops), and a priority
+  queue with constant amortized time for the increase of a key, as a verified program
+  ([`RAM/HollowHeap`](https://github.com/vltanh/lean4-algorithm-analysis/tree/925f0b5e6b6efd45b8990151c6ca8a46d898bcb5/AlgorithmAnalysis/RAM/HollowHeap)). Another formalization of an algorithm and its running time can use them, as
+  that library does for the algorithms of Dijkstra and Prim. [`Machine.lean`](../../Nagamochi1992/Machine.lean)
+  translates its programs to the machine of the statements.
 - [`Nagamochi1992/Basic/`](../../Nagamochi1992/Basic) holds lemmas on Mathlib's multigraphs, lists and finite sets that
   could go to Mathlib.
 - (2.1), (2.2) and the lemmas on contraction, [`Nagamochi1992/Cuts.lean`](../../Nagamochi1992/Cuts.lean),

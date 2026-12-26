@@ -13,6 +13,7 @@ public import Nagamochi1992.Programs.ContractionLoop
 namespace Nagamochi1992.Programs
 
 open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {s : Memory} {H : Graph ℕ ℕ}
 
@@ -30,12 +31,12 @@ private theorem chooseNat_spec (h : Current s H) (hex : ∃ e ∈ E(H), s.natArr
   · rintro j s₁ hj hi hn ⟨harr, hd, hxy⟩
     refine Within.of_wp ?_
     by_cases hq : s.natArray "q" (s.natArray "eid" j) = s.nat "d"
-    · simp only [wp_seq, wp_cond, wp_setNat, NatExpr.eval, Test.Holds, hi, harr]
+    · simp only [wp_seq, wp_cond, wp_setNat, RAM.NatExpr.eval, RAM.Test.Holds, hi, harr]
       simp only [Memory.nat_setNat, Memory.natArray_setNat, String.reduceEq, ite_true, ite_false,
         harr, hd, hq]
       refine ⟨by omega, by omega, fun _ => ⟨by omega, by omega, hi, hn, trivial, trivial,
         fun _ => ⟨_, h.bijOn_eid.mapsTo hj, hq, rfl, rfl⟩⟩, fun h => absurd trivial h⟩
-    · simp only [wp_seq, wp_cond, wp_setNat, wp_skip, NatExpr.eval, Test.Holds, hi, harr]
+    · simp only [wp_seq, wp_cond, wp_setNat, wp_skip, RAM.NatExpr.eval, RAM.Test.Holds, hi, harr]
       simp only [Memory.nat_setNat, Memory.natArray_setNat, String.reduceEq, ite_true, ite_false,
         harr, hd, hq]
       refine ⟨by omega, by omega, fun h => h.elim, fun _ => ⟨by omega, hi, hn, trivial, trivial,
@@ -62,8 +63,8 @@ private theorem chooseReal_spec (h : Current s H)
   · rintro j s₁ hj hi hn ⟨harr, harr', hd, hxy⟩
     refine Within.of_wp ?_
     by_cases hq : s.realArray "q" (s.natArray "eid" j) < s.real "d"
-    · simp only [wp_seq, wp_cond, wp_setNat, wp_skip, NatExpr.eval, RealExpr.eval, Test.Holds, hi,
-        harr]
+    · simp only [wp_seq, wp_cond, wp_setNat, wp_skip, RAM.NatExpr.eval, RAM.RealExpr.eval,
+        RAM.Test.Holds, hi, harr]
       simp only [Memory.nat_setNat, Memory.natArray_setNat, Memory.realArray_setNat,
         Memory.real_setNat, String.reduceEq, ite_true, ite_false, harr, harr', hd, hq]
       refine ⟨by omega, by omega, fun _ => ⟨by omega, hi, hn, trivial, trivial, trivial,
@@ -71,7 +72,8 @@ private theorem chooseReal_spec (h : Current s H)
       refine (Nat.lt_succ_iff_lt_or_eq.1 hij).resolve_right ?_
       rintro rfl
       exact absurd hqi (not_le.2 hq)
-    · simp only [wp_seq, wp_cond, wp_setNat, NatExpr.eval, RealExpr.eval, Test.Holds, hi, harr]
+    · simp only [wp_seq, wp_cond, wp_setNat, RAM.NatExpr.eval, RAM.RealExpr.eval,
+        RAM.Test.Holds, hi, harr]
       simp only [Memory.nat_setNat, Memory.natArray_setNat, Memory.realArray_setNat,
         Memory.real_setNat, String.reduceEq, ite_true, ite_false, harr, harr', hd, hq]
       refine ⟨by omega, by omega, fun h => h.elim, fun _ => ⟨by omega, by omega, hi, hn, trivial,

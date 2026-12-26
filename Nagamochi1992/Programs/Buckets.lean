@@ -1,7 +1,7 @@
 module
 
-public import Nagamochi1992.Machine.Loops
-public import Nagamochi1992.Programs.Chain
+public import AlgorithmAnalysis.RAM.Loops
+public import Nagamochi1992.Programs.Representation
 
 /-! # The bucket queue of FOREST
 
@@ -17,6 +17,7 @@ are linked to each other; both ways take linear time in all. -/
 namespace Nagamochi1992.Programs
 
 open Function
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 /-- The buckets `0, …, M`, whose lists of entries are given by `L`, represent the set `U` of
 unscanned nodes with the labels `r`. The entries are numbers below `z` that stand for nodes of `V`,

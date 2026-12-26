@@ -15,7 +15,8 @@ DELETEMAX.
 | FINDMAX and DELETEMAX together, in logarithmic amortized time | `heapDeleteMax_spec` |
 
 The statements, in [`PriorityQueue.lean`](PriorityQueue.lean), are about the programs `heapInit`,
-`heapInsert`, `heapIncrease` and `heapDeleteMax` of [`Programs/Code.lean`](../../Programs/Code.lean).
+`heapInsert`, `heapIncrease` and `heapDeleteMax` of the library
+[Algorithm Analysis](https://github.com/vltanh/lean4-algorithm-analysis/tree/925f0b5e6b6efd45b8990151c6ca8a46d898bcb5/AlgorithmAnalysis/RAM/HollowHeap), and follow from its theorems, which give explicit constants.
 `IsHeap B s X κ Φ` says that the memory `s` holds a heap with the items `X` and the keys `κ`, in which at
 most `B` nodes are created in all, and that `Φ` steps are saved for later operations. The logarithm is that
 of `B`. An execution of CAPFOREST makes a node for each INSERT and each INCREASE, so there `B` is
@@ -40,10 +41,4 @@ The programs and their analysis differ from the source in these points:
 - The ranks are bounded by counting the nodes of each rank. The source bounds the number of the descendants
   of a node by its rank.
 
-| Module | Contents |
-| --- | --- |
-| [`HollowHeap/Trees.lean`](HollowHeap/Trees.lean) | the trees, the order of the keys, and how each step keeps them |
-| [`HollowHeap/Rank.lean`](HollowHeap/Rank.lean) | the ranks are at most logarithmic: at least as many nodes have the rank `r` as have the rank `r + 1` or `r + 2` |
-| [`HollowHeap/Slots.lean`](HollowHeap/Slots.lean) | the roots linked during a deletion, one for each rank |
-| [`HollowHeap/Heap.lean`](HollowHeap/Heap.lean) | the heap with its items and its potential |
-| [`HollowHeap/DeleteMax.lean`](HollowHeap/DeleteMax.lean) | the loops of the deletion |
+The library's page on the [hollow heap](https://github.com/vltanh/lean4-algorithm-analysis/tree/925f0b5e6b6efd45b8990151c6ca8a46d898bcb5/AlgorithmAnalysis/RAM/HollowHeap) describes the modules of the proof.

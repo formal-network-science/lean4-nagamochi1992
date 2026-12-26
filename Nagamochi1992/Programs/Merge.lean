@@ -13,6 +13,7 @@ edges only. `mergeEdges` also loads the nodes, and leaves the merged graph as th
 namespace Nagamochi1992.Programs
 
 open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {s : Memory} {G : Graph ℕ ℕ} {a b : ℕ → ℕ} {c : ℕ → ℝ} {m : ℕ}
 
@@ -197,7 +198,7 @@ private theorem mergeEntry_within {e : ℕ} {P : Set ℕ} (hP : P.Finite) (hs : 
   have h₃ := hs.capacity e he
   apply Within.of_wp
   simp only [mergeEntry, wp_seq, wp_cond, wp_setNat, wp_setNatArray, wp_setRealArray,
-    NatExpr.eval, RealExpr.eval, Test.Holds, hh, Nat.add_sub_cancel]
+    RAM.NatExpr.eval, RAM.RealExpr.eval, RAM.Test.Holds, hh, Nat.add_sub_cancel]
   refine ⟨by omega, by omega, by omega, fun hseen => ?_, fun hseen => ?_⟩ <;>
     simp [hx, hh, h₂] at hseen
   · refine ⟨by omega, by omega, by simp [hh], ?_, ?_⟩
@@ -273,7 +274,7 @@ private theorem orientEdges_within (hG : IsMultigraph G) (hs : s.HoldsGraph G)
     (by simp) (by simp [hm]) (by simp [hm]) ?_).wp (by omega) ?_⟩
   · rintro j s' hj hi hn ⟨hM, hu, hv, hI⟩
     apply Within.of_wp
-    simp only [wp_seq, wp_cond, wp_setNatArray, NatExpr.eval, Test.Holds, hi]
+    simp only [wp_seq, wp_cond, wp_setNatArray, RAM.NatExpr.eval, RAM.Test.Holds, hi]
     refine ⟨by omega, by omega, fun hlt => ?_, fun hlt => ?_⟩ <;>
       simp [hi, hu, hv] at hlt <;>
       refine ⟨by omega, by omega, by omega, by omega, by simp [hi], by simp [hn], by simp [hM],
@@ -346,7 +347,7 @@ private theorem ReadState.turn {j : ℕ} (h : ReadState s a b c m j) (hj : j < m
     rw [hread, Set.ncard_union_eq hdisj finite_readBefore (List.finite_toSet l),
       ← List.coe_toFinset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hl.nodup]
   · apply Within.of_wp
-    simp only [wp_seq, wp_setNat, NatExpr.eval, hi, h.ends, Memory.natArray_setNat,
+    simp only [wp_seq, wp_setNat, RAM.NatExpr.eval, hi, h.ends, Memory.natArray_setNat,
       Memory.nat_setNat, reduceIte]
     obtain ⟨t, ht⟩ : ∃ t, (s.setNat "x" (a j)).setNat "h" (s.natArray "hhead" (a j)) = t := ⟨_, rfl⟩
     have htx : t.nat "x" = a j := by simp [← ht]
@@ -373,7 +374,7 @@ private theorem ReadState.turn {j : ℕ} (h : ReadState s a b c m j) (hj : j < m
       rw [wp_setNatArray]
       refine ⟨by omega, by simpa using hends, ⟨by simpa using he'.1, by simpa using he'.2,
         by simpa using he'.3⟩, by simpa [Merges, keptList, hread] using hs', fun e he => ?_⟩
-      simp only [NatExpr.eval, hx', Memory.natArray_setNatArray, hhead, hnext, reduceIte,
+      simp only [RAM.NatExpr.eval, hx', Memory.natArray_setNatArray, hhead, hnext, reduceIte,
         String.reduceEq]
       by_cases hej : a e = a j
       · refine ⟨[], by simp [hej], fun i => ?_⟩
@@ -477,15 +478,7 @@ theorem mergeEdges_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ) (c :
   refine (loadNodes_within s).wp (by nlinarith) ?_
   rintro s₁ k₁ ⟨hN₁, hnode₁⟩ hf₁ hk₁
   have h₁ : s₁.HoldsNetwork G c := by
-    refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
-    · rw [hf₁.nat "n" (by decide)]
-      exact h.vertexSet_eq
-    · rw [hf₁.nat "m" (by decide)]
-      exact h.edgeSet_eq
-    · rw [hf₁.natArray "u" (by decide), hf₁.natArray "v" (by decide)]
-      exact h.isLink
-    · rw [hf₁.realArray "c" (by decide)]
-      exact h.capacity_eq
+    refine holdsNetwork_frame h hf₁ ?_ ?_ ?_ ?_ ?_ <;> decide
   refine (hC s₁ G c hN h₁).wp (by nlinarith) ?_
   rintro s₂ k₂ ⟨R, hR, heid, hlink⟩ hf₂ -
   refine ⟨R, hR, ?_, ?_, fun e he => ?_⟩

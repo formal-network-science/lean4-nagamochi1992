@@ -1,6 +1,7 @@
 module
 
 public import Nagamochi1992.Programs.Fast
+public import Nagamochi1992.Programs.ParallelClasses
 
 /-! # The running times
 
@@ -17,7 +18,8 @@ at least one step. -/
 
 namespace Nagamochi1992
 
-open Graph Program Programs
+open Graph Programs
+open AlgorithmAnalysis RAM NagamochiIbaraki
 
 /-- **Lemma 3.2** (`lem:3.2.time`), the time: FOREST runs in `O(|V| + |E|)` time. The program
 returns the partition as the array `q`: the edge `e` is in `E_{q(e)}`. -/
@@ -25,9 +27,30 @@ theorem lemma3_2_time : ∃ (P : Program) (C : ℕ), ∀ G : Graph ℕ ℕ, IsMu
     ∀ s : Memory, s.HoldsGraph G → ∃ t s', Runs P s t s' ∧ t ≤ C * (V(G).ncard + E(G).ncard) ∧
       ∃ l, Forest G l fun i => {e ∈ E(G) | s'.natArray "q" e = i} := by
   obtain ⟨C, h⟩ := loadGraph_forest_spec
-  refine ⟨loadGraph ;; forest, C, fun G hG s hs => ?_⟩
-  obtain ⟨t, s', hr, ht, -, hl, -⟩ := h s G hG hs
+  refine ⟨.ofRAM (loadGraph ;; forest), C, fun G hG s hs => ?_⟩
+  obtain ⟨t, s', hr, ht, -, hl, -⟩ := exists_runs (by decide) (h s.toRAM G hG hs.toRAM)
   exact ⟨t, s', hr, ht, hl⟩
+
+/-- **Section 3** (`sec3:prepare`). The "sets `E_uv` for all `u, v ∈ V` can be prepared in linear
+time at the beginning of the algorithm", so that lines 6 and 7 of FOREST and of CAPFOREST can go
+through the unscanned edges of a node `x` neighbour by neighbour.
+
+The memory holds, for each node `x`, a list `nb x` with an entry `i` for each node `y` adjacent to
+`x`, and for each such entry a list `ed i` with an entry `h` for each edge of `E_xy`. In a linked
+list, the pointer `i + 1` leads to the entry `i`, and `0` is the end: the list `nb x` starts at
+`nhead[x]` and goes on by `nnext`, and `nto[i]` is `y`; the list `ed i` starts at `ehead[i]` and
+goes on by `enext`, and `hedge[h]` is the edge. `IsScanOrder G ∅ x` says that these are the nodes
+adjacent to `x`, each once, each with the edges of `E_xy`, each once. -/
+theorem prepare_time : ∃ (P : Program) (C : ℕ), ∀ G : Graph ℕ ℕ, IsMultigraph G →
+    ∀ s : Memory, s.HoldsGraph G → ∃ t s', Runs P s t s' ∧ t ≤ C * (V(G).ncard + E(G).ncard) ∧
+      ∃ nb ed : ℕ → List ℕ, ∀ x ∈ V(G),
+        Chain (s'.natArray "nnext") (s'.natArray "nhead" x) (nb x) ∧
+          (∀ i ∈ nb x, Chain (s'.natArray "enext") (s'.natArray "ehead" i) (ed i)) ∧
+            IsScanOrder G ∅ x ((nb x).map fun i =>
+              (s'.natArray "nto" i, (ed i).map (s'.natArray "hedge"))) := by
+  obtain ⟨C, h⟩ := prepareClasses_spec
+  exact ⟨.ofRAM prepareClasses, C, fun G hG s hs =>
+    exists_runs (by decide) (h s.toRAM G hG hs.toRAM)⟩
 
 /-- **Section 1** (`sec1:sparse.time`), [8]. A `k`-edge-connected spanning subgraph `(V, E')` with
 `|E'| ≤ k|V|` of a `k`-edge-connected multigraph can be found in `O(|E|)` time, for `k ≥ 1`. -/
@@ -37,10 +60,10 @@ theorem sparse_time : ∃ (P : Program) (C : ℕ), ∀ (G : Graph ℕ ℕ) (k : 
         IsEdgeConnected (G.restrict (s'.markedEdges G)) k ∧
           (s'.markedEdges G).ncard ≤ k * V(G).ncard := by
   obtain ⟨C, h⟩ := sparseSubgraph_spec
-  refine ⟨sparseSubgraph, 3 * C, fun G k hG hk hc s hs hks => ?_⟩
-  obtain ⟨t, s', hr, ht, l, E, hE, hF⟩ := h s G hG hs
+  refine ⟨.ofRAM sparseSubgraph, 3 * C, fun G k hG hk hc s hs hks => ?_⟩
+  obtain ⟨t, s', hr, ht, l, E, hE, hF⟩ := exists_runs (by decide) (h s.toRAM G hG hs.toRAM)
   obtain ⟨hc', -, hcard⟩ := isEdgeConnected_prefixGraph hG hE hc
-  rw [hks] at hF
+  replace hF : s'.markedEdges G = ⋃ i ∈ Set.Icc 1 k, E i := hks ▸ hF
   refine ⟨t, s', hr, ht.trans ?_, by rwa [hF], ?_⟩
   · have hV := ncard_vertexSet_le hG (hk.trans ((isEdgeConnected_iff_le hG).1 hc))
     rw [mul_comm 3 C, mul_assoc]
@@ -58,7 +81,8 @@ theorem theorem4_1 : ∃ (P : Program) (C : ℕ), ∀ G : Graph ℕ ℕ, IsMulti
         IsMinimumCut G (s'.markedEdges G) ∧
           (Connected G → ∃ i, Testec G i (s'.nat "k") (s'.markedEdges G)) := by
   obtain ⟨C, h⟩ := computeConnectivity_spec
-  exact ⟨computeConnectivity, C, fun G hG s hs => h s G hG hs⟩
+  exact ⟨.ofRAM computeConnectivity, C, fun G hG s hs =>
+    exists_runs (by decide) (h s.toRAM G hG hs.toRAM)⟩
 
 /-- **Corollary 4.1 (1)** (`cor:4.1.1`). Given `k > 0`, checking `λ(G) ≥ k` can be computed in
 `O(|E| + k|V|²)` time; if `λ(G) ≤ k`, then a minimum cut can be constructed in the same time. -/
@@ -68,7 +92,8 @@ theorem corollary4_1_1 : ∃ (P : Program) (C : ℕ), ∀ (G : Graph ℕ ℕ) (k
         (s'.nat "answer" = 1 ↔ k ≤ edgeConnectivity G) ∧
           (edgeConnectivity G ≤ k → IsMinimumCut G (s'.markedEdges G)) := by
   obtain ⟨C, h⟩ := checkConnectivity_spec
-  exact ⟨checkConnectivity, C, fun G k hG hk s hs hks => h s G k hG hk hs hks⟩
+  exact ⟨.ofRAM checkConnectivity, C, fun G k hG hk s hs hks =>
+    exists_runs (by decide) (h s.toRAM G k hG hk hs.toRAM hks)⟩
 
 /-- **Corollary 4.1 (2)** (`cor:4.1.2`). `λ(G)` and a minimum cut `F ⊆ E` of `G` can be computed in
 `O(|E| + λ(G)|V|²)` time. -/
@@ -77,7 +102,8 @@ theorem corollary4_1_2 : ∃ (P : Program) (C : ℕ), ∀ G : Graph ℕ ℕ, IsM
       t ≤ C * (E(G).ncard + edgeConnectivity G * V(G).ncard ^ 2 + 1) ∧
         s'.nat "k" = edgeConnectivity G ∧ IsMinimumCut G (s'.markedEdges G) := by
   obtain ⟨C, h⟩ := computeConnectivityDoubling_spec
-  exact ⟨computeConnectivityDoubling, C, fun G hG s hs => h s G hG hs⟩
+  exact ⟨.ofRAM computeConnectivityDoubling, C, fun G hG s hs =>
+    exists_runs (by decide) (h s.toRAM G hG hs.toRAM)⟩
 
 /-- **Section 5** (`sec5:capforest.time`). CAPFOREST can be executed in `O(|E| + |V| log |V|)`
 time. -/
@@ -86,8 +112,8 @@ theorem capforest_time : ∃ (P : Program) (C : ℕ), ∀ (G : Graph ℕ ℕ) (c
       t ≤ C * (E(G).ncard + V(G).ncard * Nat.log 2 V(G).ncard) ∧
         ∃ l q, Capforest G c l q ∧ ∀ e ∈ E(G), s'.realArray "q" e = q e := by
   obtain ⟨C, h⟩ := runCapforest_spec
-  refine ⟨runCapforest, C, fun G c hN s hs => ?_⟩
-  obtain ⟨t, s', hr, ht, l, hl⟩ := h s G c hN hs
+  refine ⟨.ofRAM runCapforest, C, fun G c hN s hs => ?_⟩
+  obtain ⟨t, s', hr, ht, l, hl⟩ := exists_runs (by decide) (h s.toRAM G c hN hs.toRAM)
   classical
   refine ⟨t, s', hr, ht, l, fun e => if e ∈ E(G) then s'.realArray "q" e else 0,
     (capforest_iff_isScan hN.toIsMultigraph c l _).2 ⟨hl.congr (fun _ _ => rfl) fun e he => ?_,
@@ -109,8 +135,9 @@ theorem theorem5_1 : ∃ (P : Program) (C : ℕ), ∀ (G : Graph ℕ ℕ) (c : �
             ∃ i F, Mincut (G.restrict R) c' i (s'.real "k") F ∧ s'.markedEdges G =
               {e | ∃ e' ∈ F, ∃ x y, G.IsLink e x y ∧ G.IsLink e' x y}) := by
   obtain ⟨C, h⟩ := computeMinCut_spec
-  refine ⟨computeMinCut, 2 * C, fun G c hN s hs => ?_⟩
-  obtain ⟨t, s', hr, ht, hk, hcut, -, hmincut⟩ := h s G c hN hs
+  refine ⟨.ofRAM computeMinCut, 2 * C, fun G c hN s hs => ?_⟩
+  obtain ⟨t, s', hr, ht, hk, hcut, -, hmincut⟩ :=
+    exists_runs (by decide) (h s.toRAM G c hN hs.toRAM)
   have hE : E(G).ncard ≤ E(G).ncard * V(G).ncard :=
     Nat.le_mul_of_pos_right _ (by have := hN.two_le_ncard; omega)
   have hp := Nat.mul_le_mul_right V(G).ncard (adjacentPairs_le hN.toIsMultigraph)
@@ -127,7 +154,8 @@ theorem merge_time : ∃ (P : Program) (C : ℕ), ∀ (G : Graph ℕ ℕ) (c : �
       t ≤ C * (E(G).ncard + 1) ∧
         IsMerging G c (s'.markedEdges G) (s'.realArray "w") := by
   obtain ⟨C, h⟩ := mergeParallel_markCurrent_spec
-  exact ⟨mergeParallel ;; markCurrent, C, fun G c hN s hs => h s G c hN hs⟩
+  exact ⟨.ofRAM (mergeParallel ;; markCurrent), C, fun G c hN s hs =>
+    exists_runs (by decide) (h s.toRAM G c hN hs.toRAM)⟩
 
 /-- **Section 5** (`sec5:integer.time`). For a network `N` with integer capacities, the program of
 Theorem 4.1 for TESTEC, applied to the multigraph `G(N)`, finds `c(N)` in `O((∑ c(e))|V|)` time. The
@@ -140,12 +168,12 @@ theorem integer_time : ∃ (P : Program) (C : ℕ), ∀ (G : Graph ℕ ℕ) (c :
             t ≤ C * ((∑ᶠ e ∈ E(G), c e) * V(G).ncard + 1) ∧
               (s'.nat "k" : ℝ) = minCut G (fun e => c e) := by
   obtain ⟨C, h⟩ := computeConnectivity_spec
-  refine ⟨computeConnectivity, C, fun G c hG hc G' ι hV hι hlink s hs => ?_⟩
+  refine ⟨.ofRAM computeConnectivity, C, fun G c hG hc G' ι hV hι hlink s hs => ?_⟩
   obtain ⟨hE, hcard, hmin⟩ := minCut_eq_edgeConnectivity_expand hG hc
   obtain ⟨hG', hcard', hlam⟩ := edgeConnectivity_eq_of_bijOn hE hV hι hlink
-  obtain ⟨t, s', hr, ht, hk, -⟩ := h s G' hG' hs
+  obtain ⟨t, s', hr, ht, hk, -⟩ := exists_runs (by decide) (h s.toRAM G' hG' hs.toRAM)
   rw [hcard', hcard, hV] at ht
-  exact ⟨t, s', hr, ht, by rw [hk, hlam, hmin]⟩
+  exact ⟨t, s', hr, ht, (congrArg Nat.cast (hk.trans hlam)).trans hmin.symm⟩
 
 /-- **Corollary 5.1** (`cor:5.1`). The `λ(G)` of a multigraph `G = (V, E)` can be determined in
 `O(|E| + min {λ(G)|V|², p|V| + |V|² log |V|})` time. The program also returns a minimum cut. -/
@@ -155,7 +183,8 @@ theorem corollary5_1 : ∃ (P : Program) (C : ℕ), ∀ G : Graph ℕ ℕ, IsMul
         (adjacentPairs G * V(G).ncard + V(G).ncard ^ 2 * Nat.log 2 V(G).ncard) + 1) ∧
         s'.nat "k" = edgeConnectivity G ∧ IsMinimumCut G (s'.markedEdges G) := by
   obtain ⟨C, h⟩ := computeConnectivityFast_spec
-  exact ⟨computeConnectivityFast, C, fun G hG s hs => h s G hG hs⟩
+  exact ⟨.ofRAM computeConnectivityFast, C, fun G hG s hs =>
+    exists_runs (by decide) (h s.toRAM G hG hs.toRAM)⟩
 
 /-- **Section 1** (`sec1:test`). Whether a multigraph `G = (V, E)` is `k`-edge-connected can be
 tested in `O(|E| + min {k|V|², p|V| + |V|² log |V|})` time, for `k ≥ 1`. -/
@@ -165,8 +194,8 @@ theorem test_time : ∃ (P : Program) (C : ℕ), ∀ (G : Graph ℕ ℕ) (k : �
         (adjacentPairs G * V(G).ncard + V(G).ncard ^ 2 * Nat.log 2 V(G).ncard)) ∧
         (s'.nat "answer" = 1 ↔ IsEdgeConnected G k) := by
   obtain ⟨C, h⟩ := testConnectivity_spec
-  refine ⟨testConnectivity, C, fun G k hG hk s hs hks => ?_⟩
-  obtain ⟨t, s', hr, ht, hans⟩ := h s G k hG hk hs hks
+  refine ⟨.ofRAM testConnectivity, C, fun G k hG hk s hs hks => ?_⟩
+  obtain ⟨t, s', hr, ht, hans⟩ := exists_runs (by decide) (h s.toRAM G k hG hk hs.toRAM hks)
   exact ⟨t, s', hr, ht, hans.trans (isEdgeConnected_iff_le hG).symm⟩
 
 end Nagamochi1992

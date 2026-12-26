@@ -1,6 +1,6 @@
 module
 
-public import Nagamochi1992.Machine.Compose
+public import AlgorithmAnalysis.RAM.Compose
 public import Nagamochi1992.Programs.Contractions
 public import Nagamochi1992.Programs.Preparations
 
@@ -14,6 +14,7 @@ then TESTEC to a graph `G_K = (V, E_1 ∪ ⋯ ∪ E_K)`, for one or several valu
 namespace Nagamochi1992
 
 open Graph
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
 
 variable {α β : Type*} {G : Graph α β} {l : List α} {E : ℕ → Set β} {K : ℕ} {X : Set α}
 
@@ -173,7 +174,7 @@ theorem loadForests_spec : ∃ C : ℕ, ∀ (s : Memory) (G : Graph ℕ ℕ), Is
 /-- The set of marked edges is kept by a program that does not write `F`. -/
 theorem markedEdges_frame {P : Program} (hf : Frame P s s') (hF : "F" ∉ P.natArrayWrites) :
     s'.markedEdges G = s.markedEdges G := by
-  rw [Memory.markedEdges, Memory.markedEdges, hf.natArray _ hF]
+  rw [RAM.Memory.markedEdges, RAM.Memory.markedEdges, hf.natArray _ hF]
 
 /-- **Corollary 4.1 (1)** (`cor:4.1.1`), the algorithm after FOREST: `loadPrefix` and `testec` apply
 TESTEC to `G_K`, in time `O(K|V|²)`: `G_K` has at most `K(|V| - 1)` edges. -/

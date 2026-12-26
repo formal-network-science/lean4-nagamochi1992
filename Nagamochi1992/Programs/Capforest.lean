@@ -15,7 +15,9 @@ increases of a key, and a constant for each entry of the lists of incident edges
 
 namespace Nagamochi1992.Programs
 
-open Graph Program External.FredmanTarjan1984
+open Graph External.FredmanTarjan1984
+open AlgorithmAnalysis RAM RAM.Program NagamochiIbaraki
+open RAM.HollowHeap (IsHeap heapInit heapInsert heapIncrease heapDeleteMax)
 
 /-! ### The scan of a node -/
 
@@ -72,7 +74,7 @@ private theorem capScanNode_spec : ∃ C : ℕ, ∀ {B S Φ : ℕ} {s : Memory} 
     rw [List.filter_cons_of_pos (by simpa using hd'), List.length_cons] at hsize₁
     simp only [List.map_cons, scanPairs, List.foldl_cons, hd', ne_eq, not_true_eq_false,
       ite_false] at hR₁
-    simp only [NatExpr.eval, RealExpr.eval, hi, Nat.add_sub_cancel, hto₁, hhe₁,
+    simp only [RAM.NatExpr.eval, RAM.RealExpr.eval, hi, Nat.add_sub_cancel, hto₁, hhe₁,
       Memory.nat_setNat, Memory.natArray_setNat, Memory.realArray_setNat, Memory.nat_setRealArray,
       Memory.natArray_setRealArray, Memory.realArray_setRealArray, ite_true, hw₁,
       Function.update_self, show ("h" = "y") = False by simp, ite_false]
@@ -232,7 +234,7 @@ private theorem iteration_spec : ∃ C : ℕ, ∀ {H : Graph ℕ ℕ} {w : ℕ �
       hf.natArray _ (by decide)⟩)
   rw [wp_seq, wp_setNatArray]
   refine ⟨by omega, ?_⟩
-  simp only [NatExpr.eval, hx', Nat.zero_add]
+  simp only [RAM.NatExpr.eval, hx', Nat.zero_add]
   have hdn : ∀ y ∈ V(H), Function.update (s₁.natArray "done") x 1 y ≠ 0 ↔ y ∈ p ∨ y = x := by
     intro y hy
     rcases eq_or_ne y x with rfl | hyx
@@ -324,8 +326,8 @@ private theorem insertions_spec : ∃ C : ℕ, ∀ {H : Graph ℕ ℕ} {w : ℕ 
       have hi' : i < j := hi
       exact hi'.ne (hbij.injOn (show i < _ by omega) hj hij)
     apply Within.of_wp
-    simp only [wp_seq, wp_setNat, wp_setNatArray, wp_setRealArray, NatExpr.eval, RealExpr.eval,
-      hj₁, hnode₁, Memory.nat_setNat, Memory.nat_setRealArray, ite_true]
+    simp only [wp_seq, wp_setNat, wp_setNatArray, wp_setRealArray, RAM.NatExpr.eval,
+      RAM.RealExpr.eval, hj₁, hnode₁, Memory.nat_setNat, Memory.nat_setRealArray, ite_true]
     refine ⟨by omega, by omega, by omega, ?_⟩
     refine Within.wp (hC (B := V(H).ncard + E(H).ncard) (Φ := Φ₁)
       (X := s.natArray "node" '' {i | i < j}) (κ := s₁.realArray "r") ?_ ?_ ?_) (by omega) ?_

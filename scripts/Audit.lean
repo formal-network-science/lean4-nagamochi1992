@@ -6,18 +6,51 @@ public meta import Lean.DocString
 -- traversal (the module system hides them from a plain `import`): every module of `Nagamochi1992/`
 -- (`External/` and the paper's library), the paper's Solution in `palomar/`, and the modules of the
 -- libraries this repository requires (of CSLib Frontier, those that the max-flow min-cut theorem
--- needs), but no Challenge, which holds a copy of the paper's definitions under the library's
--- names. Generate the lines of this repository with
+-- needs; of Algorithm Analysis, the real RAM and the programs of this paper), but no Challenge,
+-- which holds a copy of the paper's definitions under the library's names. Generate the lines of this
+-- repository with
 --   { find Nagamochi1992 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
+import all AlgorithmAnalysis.Graphs.Cuts.NagamochiIbaraki
+import all AlgorithmAnalysis.RAM
+import all AlgorithmAnalysis.RAM.Charges
+import all AlgorithmAnalysis.RAM.Compose
+import all AlgorithmAnalysis.RAM.Dual
+import all AlgorithmAnalysis.RAM.Fragment
+import all AlgorithmAnalysis.RAM.HollowHeap
+import all AlgorithmAnalysis.RAM.HollowHeap.DeleteMax
+import all AlgorithmAnalysis.RAM.HollowHeap.Heap
+import all AlgorithmAnalysis.RAM.HollowHeap.Program
+import all AlgorithmAnalysis.RAM.HollowHeap.Rank
+import all AlgorithmAnalysis.RAM.HollowHeap.Slots
+import all AlgorithmAnalysis.RAM.HollowHeap.Trees
+import all AlgorithmAnalysis.RAM.Lists
+import all AlgorithmAnalysis.RAM.Logic
+import all AlgorithmAnalysis.RAM.Loops
+import all AlgorithmAnalysis.RAM.Model
+import all AlgorithmAnalysis.RAM.Notation
+import all AlgorithmAnalysis.RAM.Rename
 import all NetworkScience
+import all NetworkScience.ForMathlib.Algebra.BigOperators.DyadSum
 import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
+import all NetworkScience.ForMathlib.Analysis.GeneralizedIterativeScaling
 import all NetworkScience.ForMathlib.Combinatorics.ClassCount
 import all NetworkScience.ForMathlib.Combinatorics.Pairing
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.SupEdge
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
+import all NetworkScience.ForMathlib.Data.Multiset.MapEq
+import all NetworkScience.ForMathlib.Data.Nat.DigitsUnique
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Irreducible
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Spectrum
 import all NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
+import all NetworkScience.ForMathlib.Order.EventuallyConst
+import all NetworkScience.ForMathlib.Probability.Binomial
+import all NetworkScience.ForMathlib.Probability.ChiSquared
+import all NetworkScience.ForMathlib.Probability.FiniteExponentialFamily
 import all NetworkScience.ForMathlib.Probability.Poisson
 import all NetworkScience.ForMathlib.Probability.PoissonSplitting
+import all NetworkScience.ForMathlib.Probability.SetBernoulli
 import all NetworkScience.Multigraph.Basic
 import all NetworkScience.Multigraph.Blocks
 import all NetworkScience.Multigraph.Configuration
@@ -38,27 +71,17 @@ import all Nagamochi1992.Basic.Data.List.Basic
 import all Nagamochi1992.Basic.Data.Set.Card
 import all Nagamochi1992.Cuts
 import all Nagamochi1992.Defs
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.DeleteMax
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Heap
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Rank
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Slots
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Trees
 import all Nagamochi1992.External.FredmanTarjan1984.PriorityQueue
 import all Nagamochi1992.External.MaxFlowMinCut.Undirected
 import all Nagamochi1992.External.NagamochiIbaraki1992Sparse.Forests
 import all Nagamochi1992.External.NagamochiIbaraki1992Sparse.Labels
 import all Nagamochi1992.Figures
-import all Nagamochi1992.Machine.Basic
-import all Nagamochi1992.Machine.Compose
-import all Nagamochi1992.Machine.Loops
-import all Nagamochi1992.Machine.Notation
+import all Nagamochi1992.Machine
 import all Nagamochi1992.Programs.Buckets
 import all Nagamochi1992.Programs.Capforest
-import all Nagamochi1992.Programs.Chain
-import all Nagamochi1992.Programs.Code
-import all Nagamochi1992.Programs.ContractNodes
 import all Nagamochi1992.Programs.ContractionLoop
 import all Nagamochi1992.Programs.Contractions
+import all Nagamochi1992.Programs.ContractNodes
 import all Nagamochi1992.Programs.Doubling
 import all Nagamochi1992.Programs.Fast
 import all Nagamochi1992.Programs.Forest
@@ -156,7 +179,7 @@ meta def paperResults : List (String × Name) :=
    ("lem:3.1", ``Nagamochi1992.lemma3_1),
    ("sec3:line-6", ``Nagamochi1992.forest_line6),
    ("sec3:selection", ``Nagamochi1992.forest_iff_ungrouped),
-   ("sec3:prepare", ``Nagamochi1992.Programs.prepare_time),
+   ("sec3:prepare", ``Nagamochi1992.prepare_time),
    ("lem:3.2", ``Nagamochi1992.lemma3_2_partition),
    ("lem:3.2.time", ``Nagamochi1992.lemma3_2_time),
    ("lem:3.2.time, other form", ``Nagamochi1992.Programs.forest_spec),
@@ -259,7 +282,8 @@ paper's library and the Solution), but not the Challenge, or of a library that t
 requires beyond Mathlib and CSLib. -/
 meta def isLibraryModule (m : Name) : Bool :=
   m != `Nagamochi1992.Challenge &&
-    [`Nagamochi1992, `NetworkScience, `NetSciGraphTheory, `CslibFrontier].any (·.isPrefixOf m)
+    [`Nagamochi1992, `AlgorithmAnalysis, `NetworkScience, `NetSciGraphTheory,
+      `CslibFrontier].any (·.isPrefixOf m)
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

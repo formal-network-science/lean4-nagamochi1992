@@ -97,6 +97,11 @@ related_formalizations:
       two nodes of the search, for weights in the natural numbers, the algorithm of Stoer and Wagner in time
       O(n^3) on a word RAM, the algorithm of Queyranne, and Fibonacci heaps as word-RAM programs, with
       Dijkstra's algorithm on them; these are not used.
+  - id: "https://github.com/vltanh/lean4-algorithm-analysis"
+    relationship: "builds-on"
+    note: >-
+      Lean 4 (December 2026). Its real RAM, the program logic for running times, the hollow heaps and the text of the
+      paper's programs are used here, for the proofs of the running times.
   - id: "https://github.com/google-deepmind/formal-papers"
     relationship: "independent"
     note: >-
@@ -283,5 +288,6 @@ alignment:
       note: "the edge-connectivity k in time O(|E| + min {k|V|^2, p|V| + |V|^2 log |V|})"
 
 acknowledgements: >-
-  Mathlib (multigraphs, finite sums, real numbers). CSLib Frontier, for the max-flow min-cut theorem. The
+  Mathlib (multigraphs, finite sums, real numbers). CSLib Frontier, for the max-flow min-cut theorem. Algorithm
+  Analysis, for the real RAM and the hollow heaps. The
   libraries of the collection, NetworkScience and NetSciGraphTheory.
