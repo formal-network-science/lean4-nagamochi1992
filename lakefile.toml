@@ -13,13 +13,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "78578cc6543a9511477437727cc330846bf55712"
+rev = "fbc53509c660ecb0b549ba6003864cc802df3d7d"
 
 # The hub of this paper: Graph theory.
 [[require]]
 name = "NetSciGraphTheory"
 git = "https://github.com/formal-network-science/lean4-netsci-graph-theory"
-rev = "9f2269d883c3819536375c2f5fbac327fa5cd870"
+rev = "ed5b6d10eafe363a3401ddea4ef310af039b9c1d"
 
 # The max-flow min-cut theorem over the real numbers, used in proofs only.
 [[require]]
